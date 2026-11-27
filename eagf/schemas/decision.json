@@ -1,0 +1,148 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://alygn.us/schemas/decision.json",
+  "title": "Decision",
+  "description": "An organizational commitment adopted by an authorized Subject under an adoption rule. Not a Recommendation, and not an Action. Requirement source: REQ-2 and REQ-6 of draft-luna-eagf-agent-delegation-semantics-03, HV-08, HV-09, HV-18, HV-19.",
+  "$comment": "REQ-2 requires that a Decision record keep three facts DISTINCT and that they MUST NOT be inferred from one another: on whose account the Action is taken (`account`), what was observed or presented to the approver (`presented_to_approver`), and who approved (`adopted_by`). Merging any two of these is the collapse the framework exists to prevent.",
+  "type": "object",
+  "required": [
+    "decision_id",
+    "account",
+    "presented_to_approver",
+    "adopted_by",
+    "adoption_rule",
+    "scope",
+    "adopted_at"
+  ],
+  "properties": {
+
+    "decision_id": { "type": "string", "format": "uuid" },
+
+    "account": {
+      "type": "object",
+      "description": "Fact 1 of 3. On whose account this Decision is taken.",
+      "required": ["on_whose_account"],
+      "properties": {
+        "on_whose_account": { "$ref": "https://alygn.us/schemas/common.json#/$defs/principal_id" },
+        "description": { "type": "string" }
+      },
+      "additionalProperties": false
+    },
+
+    "presented_to_approver": {
+      "type": "object",
+      "description": "Fact 2 of 3. What the approver actually saw. MUST NOT be reconstructed from the final Decision: a later explanation is not the record of what was observed.",
+      "required": ["summary"],
+      "properties": {
+        "summary": { "type": "string", "minLength": 10 },
+        "recommendation_id": {
+          "type": "string",
+          "format": "uuid",
+          "description": "The Recommendation the approver considered, if any."
+        },
+        "material_context": { "type": "object" },
+        "evidence_refs": {
+          "type": "array",
+          "items": { "type": "string", "format": "uuid" }
+        },
+        "alternatives_presented": {
+          "type": "array",
+          "items": { "type": "string" }
+        }
+      },
+      "additionalProperties": false
+    },
+
+    "adopted_by": {
+      "type": "object",
+      "description": "Fact 3 of 3. Who approved. An agent MUST NOT appear here: an agent output is not an adoption.",
+      "required": ["principal"],
+      "properties": {
+        "principal": { "$ref": "https://alygn.us/schemas/common.json#/$defs/principal_id" },
+        "role": { "type": "string" },
+        "standing_verified_at": {
+          "type": "string",
+          "format": "date-time",
+          "description": "When the approver's standing to approve was last confirmed. Security Considerations require status at time of use, not only at issuance."
+        }
+      },
+      "additionalProperties": false
+    },
+
+    "adoption_rule": {
+      "type": "object",
+      "description": "REQ-2: an Agent output MUST NOT become an organizational Decision without an adoption rule. The rule is a property of the Decision, not of a policy reference alone.",
+      "required": ["id"],
+      "properties": {
+        "id": { "type": "string", "minLength": 3 },
+        "version": { "type": "string" },
+        "description": { "type": "string" }
+      },
+      "additionalProperties": false
+    },
+
+    "scope": {
+      "allOf": [{ "$ref": "https://alygn.us/schemas/common.json#/$defs/bounded_authority_scope" }],
+      "description": "What this Decision authorizes. A Decision MUST NOT authorize more than its adoption rule permits."
+    },
+
+    "decision_type": {
+      "type": "string",
+      "description": "Category of commitment. `adverse_determination` is called out because REQ-2 requires a Decision Record for it, and silence is not a Decision.",
+      "examples": ["payment_approval", "case_closure", "adverse_determination", "release", "override"]
+    },
+
+    "is_adverse_determination": {
+      "type": "boolean",
+      "default": false,
+      "description": "REQ-2: an Adverse Determination is a Decision. Silence or lack of objection is not."
+    },
+
+    "valid_from": { "type": "string", "format": "date-time" },
+    "valid_until": {
+      "type": "string",
+      "format": "date-time",
+      "description": "End of the Validity Window. REQ-2: an Action whose commitment time falls outside this window is not authorized by this Decision alone."
+    },
+
+    "revocation": { "$ref": "https://alygn.us/schemas/common.json#/$defs/revocation_status" },
+
+    "supersedes": {
+      "type": "string",
+      "format": "uuid",
+      "description": "For a release or later oversight act replacing an earlier Decision for a specific Action."
+    },
+    "superseded_by": { "type": "string", "format": "uuid" },
+
+    "basis": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["evidence_id", "evidence_kind"],
+        "properties": {
+          "evidence_id": { "type": "string", "format": "uuid" },
+          "evidence_kind": { "$ref": "https://alygn.us/schemas/common.json#/$defs/evidence_kind" }
+        },
+        "additionalProperties": false
+      }
+    },
+
+    "adopted_at": { "type": "string", "format": "date-time" },
+    "integrity": { "$ref": "https://alygn.us/schemas/common.json#/$defs/integrity" }
+  },
+
+  "allOf": [
+    {
+      "description": "An Adverse Determination must say so, because REQ-2 imposes the Decision-record obligation specifically on it.",
+      "if": {
+        "required": ["decision_type"],
+        "properties": { "decision_type": { "const": "adverse_determination" } }
+      },
+      "then": {
+        "properties": { "is_adverse_determination": { "const": true } }
+      }
+    }
+  ],
+
+  "additionalProperties": false
+}

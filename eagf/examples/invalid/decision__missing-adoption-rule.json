@@ -1,0 +1,13 @@
+{
+  "decision_id": "6a1b2c3d-4e5f-4a6b-8c7d-9e0f1a2b3c53",
+  "decision_type": "payment_approval",
+  "account": { "on_whose_account": "org:acme-legal-entity" },
+  "presented_to_approver": { "summary": "Invoice INV-4471 for 4200 USD." },
+  "adopted_by": { "principal": "person:employee-4711" },
+  "scope": {
+    "purpose": "approve_invoice_INV-4471",
+    "delegator": "role:ap-supervisor",
+    "excludes": ["payment_execution"]
+  },
+  "adopted_at": "2026-11-26T09:22:00Z"
+}

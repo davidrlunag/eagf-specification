@@ -1,0 +1,40 @@
+{
+  "reliance_id": "f6a7b8c9-d0e1-4f2a-3b4c-5d6e7f809123",
+  "agent_id": "spiffe://acme.example/agent/invoice-bot",
+  "question": "may_approve_payment_up_to_5000_usd",
+  "context": {
+    "purpose": "accounts_payable_automation",
+    "jurisdiction": "US-TX",
+    "operational_environment": "production",
+    "valid_until": "2027-02-01T00:00:00Z"
+  },
+  "justified": "CONDITIONAL",
+  "basis": [
+    {
+      "evidence_id": "d4e5f6a7-b8c9-4d0e-1f2a-3b4c5d6e7f80",
+      "evidence_kind": "platform_record",
+      "supports": "identity_and_policy_compliance",
+      "role": "supports"
+    },
+    {
+      "evidence_id": "a1b2c3d4-e5f6-4a7b-8c9d-0e1f2a3b4c5d",
+      "evidence_kind": "self_report",
+      "supports": "no_policy_violation_observed",
+      "role": "supports"
+    }
+  ],
+  "not_established": [
+    "independent_outcome_verification",
+    "revocation_status_at_time_of_use"
+  ],
+  "authority_ref": {
+    "decision_id": "e5f6a7b8-c9d0-4e1f-2a3b-4c5d6e7f8091",
+    "record_ref": {
+      "alg": "sha-256",
+      "digest": "7mQ2n1Vb4pLx9Nq3Rk5Yb8Wc2Za6Sd4Ef7Gh1Ij3KlN"
+    },
+    "resolved": true
+  },
+  "evaluated_by": "system:alygin-conformance-v0",
+  "evaluated_at": "2026-11-26T09:30:00Z"
+}

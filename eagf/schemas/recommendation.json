@@ -1,0 +1,81 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://alygn.us/schemas/recommendation.json",
+  "title": "Recommendation",
+  "description": "An agent output that proposes a course of action. It is NOT an organizational Decision. Source: HV-08 and HV-18 of draft-luna-eagf-agent-delegation-semantics-03, and ECA-CONF-DEC-001.",
+  "$comment": "This schema deliberately has no `adopted_by`, no `adoption_rule` and no `outcome` field. The absence is the guarantee: a Recommendation cannot be committed as a Decision because it has nowhere to record adoption. If a producer needs those fields it must emit a decision.json record, which requires an authorized adopter and an adoption rule.",
+  "type": "object",
+  "required": ["recommendation_id", "agent_id", "proposed_action", "created_at"],
+  "properties": {
+
+    "recommendation_id": { "type": "string", "format": "uuid" },
+
+    "agent_id": {
+      "$ref": "https://alygn.us/schemas/common.json#/$defs/agent_id",
+      "description": "The agent producing the proposal. It is NOT an approver."
+    },
+
+    "proposed_action": {
+      "type": "object",
+      "description": "What the agent proposes to do. A proposal, not an Action: no Action has occurred yet.",
+      "required": ["kind"],
+      "properties": {
+        "kind": { "type": "string", "minLength": 3, "examples": ["payments.initiate", "case.close"] },
+        "parameters": { "type": "object" },
+        "target": { "type": "string" },
+        "irreversible": {
+          "type": "boolean",
+          "default": false,
+          "description": "Irreversibility is material Context: it changes whether a Decision is required."
+        }
+      },
+      "additionalProperties": false
+    },
+
+    "basis": {
+      "type": "array",
+      "description": "Evidence the recommendation relied on. A recommendation citing only self_report is weaker, and a consumer MUST be able to see that.",
+      "items": {
+        "type": "object",
+        "required": ["evidence_id", "evidence_kind"],
+        "properties": {
+          "evidence_id": { "type": "string", "format": "uuid" },
+          "evidence_kind": { "$ref": "https://alygn.us/schemas/common.json#/$defs/evidence_kind" },
+          "role": { "type": "string", "enum": ["supports", "challenges"] }
+        },
+        "additionalProperties": false
+      }
+    },
+
+    "confidence": { "$ref": "https://alygn.us/schemas/common.json#/$defs/qualified_confidence" },
+
+    "reasoning": {
+      "type": "string",
+      "minLength": 10,
+      "description": "Explainability for the human who must decide."
+    },
+
+    "context_qualification": {
+      "type": "object",
+      "description": "REQ-3: Material Context that MUST survive a handoff. This block travels with the recommendation.",
+      "properties": {
+        "purpose": { "type": "string" },
+        "jurisdiction": { "type": "string" },
+        "affected_population": { "type": "string" },
+        "assumptions": { "type": "array", "items": { "type": "string" } },
+        "limitations": { "type": "array", "items": { "type": "string" } }
+      },
+      "additionalProperties": false
+    },
+
+    "requires_decision": {
+      "type": "boolean",
+      "default": true,
+      "description": "Always true for anything consequential. Present so that a producer must state it rather than assume silence means approval."
+    },
+
+    "created_at": { "type": "string", "format": "date-time" },
+    "integrity": { "$ref": "https://alygn.us/schemas/common.json#/$defs/integrity" }
+  },
+  "additionalProperties": false
+}

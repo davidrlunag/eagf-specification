@@ -1,0 +1,31 @@
+{
+  "evidence_id": "b2c3d4e5-f6a7-4b8c-9d0e-1f2a3b4c5d6e",
+  "subject_agent": "spiffe://acme.example/agent/invoice-bot",
+  "kind": "externally_verifiable",
+  "assertion": "Payment of 4200 USD settled to supplier account SUP-8831.",
+  "produced_by": "spiffe://acme.example/agent/invoice-bot",
+  "attested_by": "org:bank.example",
+  "source_system": "bank settlement feed",
+  "value": {
+    "amount": 4200,
+    "currency": "USD",
+    "supplier": "SUP-8831",
+    "settlement_ref": "STL-99213"
+  },
+  "supports": [
+    {
+      "alg": "sha-256",
+      "digest": "uU0nuZNNPgilLlLX2n2r-sSE7-N6U4DukIj3rOLvzek"
+    }
+  ],
+  "observed_at": "2026-11-26T11:02:00Z",
+  "recorded_at": "2026-11-26T11:05:00Z",
+  "integrity": {
+    "record_digest": {
+      "alg": "sha-256",
+      "digest": "3fQ9m1Vt7pLx2Nq8Rk4Yb6Wc0Za5Sd1Ef2Gh3Ij4KlM"
+    }
+  },
+  "handling": { "classification": "confidential" },
+  "reasoning": "Bank attestation is independent of the agent, so it can establish the Outcome rather than only the Action."
+}

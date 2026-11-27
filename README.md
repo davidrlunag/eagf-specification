@@ -32,6 +32,17 @@ The source includes an approved reference model landscape and approved portions 
 
 The [IETF Datatracker](https://datatracker.ietf.org/doc/draft-luna-eagf-agent-delegation-semantics/) records *Semantic Governance Requirements for AI Agent Delegation and Handoff* as an individual Internet-Draft. Revision 03 is the work-in-progress reference used here. Its presence in the Datatracker conveys no IETF endorsement or standards status. The repository presents EAGF research and makes no certification or legal compliance claims.
 
+
+## Conformance artefacts
+
+The schemas, examples and a dependency-free conformance evaluator live in
+[`eagf/`](eagf/). Run them with:
+
+    python -m eagf.validate_cli --selftest
+
+See [docs/CONFORMANCE.md](docs/CONFORMANCE.md).
+
+
 ## Alygn and independent research
 
 EAGF is an independent research initiative. David Luna is its original author and technical lead. Alygn (Intention Alliance Inc.) supports the initiative as its institutional supporter, project steward, and commercial development partner. The commercial Alygn implementation remains private. Researchers can review the models and reproduce the synthetic assessments using the material in this repository.

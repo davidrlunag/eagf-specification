@@ -1,0 +1,132 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://alygn.us/schemas/reliance-claim.json",
+  "title": "Reliance Claim",
+  "description": "A scoped, evidence-backed statement of what an organization may rely on about an agent for a stated purpose. Supersedes trust-claim.json.",
+  "$comment": "This schema deliberately contains NO numeric trust score and NO 0-100 dimensions. Draft-luna-eagf-agent-delegation-semantics-03 §1.2 states that the document does not define a maturity score or universal trust score; a product that emits one contradicts the requirements it proposes. Trust here is contextual (HV-07), non-transitive across a Delegation, and not Authority (HV-06). The replacement for a score is three things: the exact question being asked, the evidence actually relied on with its kind, and an explicit list of what could NOT be established.",
+  "type": "object",
+  "required": ["reliance_id", "agent_id", "question", "context", "justified", "basis", "not_established", "evaluated_at"],
+  "properties": {
+
+    "reliance_id": { "type": "string", "format": "uuid" },
+
+    "agent_id": { "$ref": "https://alygn.us/schemas/common.json#/$defs/agent_id" },
+
+    "question": {
+      "type": "string",
+      "minLength": 10,
+      "description": "The specific reliance question. Trust is only meaningful relative to a purpose; a question such as 'may this agent approve a payment up to 5000 USD' is answerable, 'is this agent trusted' is not.",
+      "examples": ["may_approve_payment_up_to_5000_usd"]
+    },
+
+    "context": {
+      "type": "object",
+      "description": "REQ-3 / HV-24: applicability does not transfer automatically across scope, purpose or time. The context is part of the claim, not metadata.",
+      "required": ["purpose"],
+      "properties": {
+        "purpose": { "type": "string" },
+        "jurisdiction": { "type": "string" },
+        "operational_environment": { "type": "string" },
+        "valid_until": {
+          "type": "string",
+          "format": "date-time",
+          "description": "After this instant the claim MUST NOT be relied upon without re-evaluation."
+        }
+      },
+      "additionalProperties": false
+    },
+
+    "justified": {
+      "type": "string",
+      "description": "CONDITIONAL is the honest default: it says the organization may rely on the stated subset, and the not_established list names the rest.",
+      "enum": ["JUSTIFIED", "CONDITIONAL", "NOT_JUSTIFIED"]
+    },
+
+    "basis": {
+      "type": "array",
+      "description": "What the claim actually rests on, with the evidence kind visible so a reader can see whether anything independent exists.",
+      "items": {
+        "type": "object",
+        "required": ["evidence_id", "evidence_kind"],
+        "properties": {
+          "evidence_id": { "type": "string", "format": "uuid" },
+          "evidence_kind": { "$ref": "https://alygn.us/schemas/common.json#/$defs/evidence_kind" },
+          "supports": { "type": "string", "description": "Which part of the question this bears on." },
+          "role": { "type": "string", "enum": ["supports", "challenges"] }
+        },
+        "additionalProperties": false
+      }
+    },
+
+    "not_established": {
+      "type": "array",
+      "description": "REQ-5 / HV-20 and the Conformance section: a fact that could not be established MUST be recorded as NOT DEMONSTRATED rather than silently treated as PASS. This is the field that makes the record honest, and the reason a score is unnecessary.",
+      "items": { "type": "string", "minLength": 3 },
+      "examples": [["independent_outcome_verification", "revocation_status_at_time_of_use"]]
+    },
+
+    "challenged_by": {
+      "type": "array",
+      "description": "Evidence that contradicts the claim. Representing contradiction is required; forced resolution is not (ECA-CONF-EVD-001).",
+      "items": {
+        "type": "object",
+        "required": ["evidence_id", "reason"],
+        "properties": {
+          "evidence_id": { "type": "string", "format": "uuid" },
+          "reason": { "type": "string" }
+        },
+        "additionalProperties": false
+      }
+    },
+
+    "authority_ref": {
+      "$ref": "https://alygn.us/schemas/common.json#/$defs/decision_ref",
+      "description": "Resting on an agent is not the same as resting on the Decision that authorizes it. Where the question is about authorization, the Decision must be referenced and resolvable."
+    },
+
+    "evaluated_by": {
+      "type": "string",
+      "minLength": 3,
+      "description": "Who or what produced this judgment. The Conformance section requires that an implementer MUST NOT assess its own customers and present the result as independent."
+    },
+
+    "evaluated_at": { "type": "string", "format": "date-time" },
+    "integrity": { "$ref": "https://alygn.us/schemas/common.json#/$defs/integrity" }
+  },
+
+  "allOf": [
+    {
+      "description": "A JUSTIFIED claim must rest on at least one piece of evidence that is NOT the agent's own self-report. This encodes HV-20 directly: self-report alone can never justify reliance.",
+      "if": {
+        "required": ["justified"],
+        "properties": { "justified": { "const": "JUSTIFIED" } }
+      },
+      "then": {
+        "properties": {
+          "basis": {
+            "type": "array",
+            "contains": {
+              "type": "object",
+              "required": ["evidence_kind"],
+              "properties": {
+                "evidence_kind": { "not": { "const": "self_report" } }
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "description": "A JUSTIFIED claim must not simultaneously declare unestablished facts that would undermine it. If something material is unknown, the honest verdict is CONDITIONAL.",
+      "if": {
+        "required": ["justified"],
+        "properties": { "justified": { "const": "JUSTIFIED" } }
+      },
+      "then": {
+        "properties": { "not_established": { "maxItems": 0 } }
+      }
+    }
+  ],
+
+  "additionalProperties": false
+}

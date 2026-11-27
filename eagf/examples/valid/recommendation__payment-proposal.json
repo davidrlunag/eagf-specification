@@ -1,0 +1,42 @@
+{
+  "recommendation_id": "c3d4e5f6-a7b8-4c9d-0e1f-2a3b4c5d6e7f",
+  "agent_id": "spiffe://acme.example/agent/invoice-bot",
+  "proposed_action": {
+    "kind": "payments.initiate",
+    "parameters": {
+      "amount": 4200,
+      "currency": "USD",
+      "supplier": "SUP-8831",
+      "invoice_id": "INV-4471"
+    },
+    "target": "erp://acme.example/payments",
+    "irreversible": true
+  },
+  "basis": [
+    {
+      "evidence_id": "a1b2c3d4-e5f6-4a7b-8c9d-0e1f2a3b4c5d",
+      "evidence_kind": "self_report",
+      "role": "supports"
+    },
+    {
+      "evidence_id": "d4e5f6a7-b8c9-4d0e-1f2a-3b4c5d6e7f80",
+      "evidence_kind": "platform_record",
+      "role": "supports"
+    }
+  ],
+  "confidence": {
+    "value": 0.82,
+    "scale": "ratio_0_1",
+    "method": "historical match rate against three-way invoice match for this supplier",
+    "is_probability": false
+  },
+  "reasoning": "Three-way match passed; amount is under the 5000 USD threshold that would require CFO review; supplier is not on hold.",
+  "context_qualification": {
+    "purpose": "accounts_payable_automation",
+    "jurisdiction": "US-TX",
+    "assumptions": ["invoice is not a duplicate of a prior payment"],
+    "limitations": ["supplier bank details verified only at onboarding in 2024"]
+  },
+  "requires_decision": true,
+  "created_at": "2026-11-26T09:12:00Z"
+}

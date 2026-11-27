@@ -1,0 +1,123 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://alygn.us/schemas/agent-profile.json",
+  "title": "Agent Profile",
+  "description": "The governed representation of an agent as an organizational subject. Requirement source: REQ-1 (bounded Authority) and REQ-6 (accountable owner) of draft-luna-eagf-agent-delegation-semantics-03, plus RM-003C (Authority is not infrastructure permission) and RM-007 (lifecycle).",
+  "type": "object",
+  "required": ["agent_id", "accountable_owner", "purpose", "lifecycle_state", "authority_grants"],
+  "properties": {
+
+    "agent_id": {
+      "$ref": "https://alygn.us/schemas/common.json#/$defs/agent_id"
+    },
+
+    "aliases": {
+      "type": "array",
+      "description": "Additional identifiers this agent is known by, including legacy or vendor-local schemes. Aliases are NOT the canonical identifier and MUST NOT be used as the identity anchor in a cross-organizational record.",
+      "items": { "type": "string", "minLength": 3 },
+      "uniqueItems": true
+    },
+
+    "display_name": { "type": "string", "minLength": 1, "maxLength": 200 },
+
+    "accountable_owner": {
+      "type": "object",
+      "description": "REQ-6: an identifiable, organizationally resolvable owner. MUST NOT be inferred from causality or from who performed the action.",
+      "required": ["principal", "kind"],
+      "properties": {
+        "principal": { "$ref": "https://alygn.us/schemas/common.json#/$defs/principal_id" },
+        "kind": {
+          "type": "string",
+          "enum": ["person", "role", "organizational_unit"]
+        },
+        "resolvable_at": {
+          "type": "string",
+          "description": "Where a third party can confirm this owner exists and accepts accountability (directory, registry, contract reference).",
+          "minLength": 3
+        },
+        "contact": { "type": "string" }
+      },
+      "additionalProperties": false
+    },
+
+    "purpose": {
+      "type": "object",
+      "description": "Why this agent exists and — critically — what it is NOT for. Purpose without exclusions cannot bound Authority.",
+      "required": ["statement", "exclusions"],
+      "properties": {
+        "statement": { "type": "string", "minLength": 10, "maxLength": 500 },
+        "capability": { "type": "string" },
+        "exclusions": {
+          "type": "array",
+          "description": "Explicitly out-of-purpose uses. A third party must be able to tell what the agent is not allowed to intend.",
+          "items": { "type": "string", "minLength": 1 },
+          "minItems": 1
+        }
+      },
+      "additionalProperties": false
+    },
+
+    "authority_grants": {
+      "type": "array",
+      "description": "Bounded organizational Authority. Replaces the previous `authority: [\"action\", ...]` permission list, which modelled infrastructure permission rather than Authority (RM-003C, REQ-1).",
+      "items": { "$ref": "https://alygn.us/schemas/common.json#/$defs/bounded_authority_scope" },
+      "minItems": 1
+    },
+
+    "lifecycle_state": {
+      "type": "string",
+      "description": "RM-007 lifecycle. Trust and Authority are contextual and time-bounded; the record must say where the agent is in its lifetime.",
+      "enum": ["proposed", "registered", "active", "suspended", "revoked", "retired"],
+      "default": "proposed"
+    },
+    "state_changed_at": { "type": "string", "format": "date-time" },
+    "state_reason": { "type": "string" },
+
+    "agent_type": {
+      "type": "string",
+      "enum": ["autonomous", "semi-autonomous", "scheduled", "reactive", "collaborative", "specialized"],
+      "default": "autonomous"
+    },
+
+    "runtime": {
+      "type": "object",
+      "description": "Where the agent actually runs. Non-normative for governance, but required context for evidence provenance.",
+      "properties": {
+        "provider": { "type": "string" },
+        "model": { "type": "string" },
+        "deployment": { "type": "string", "enum": ["development", "staging", "production"] },
+        "version": { "type": "string" },
+        "workload_identity_ref": { "type": "string" }
+      },
+      "additionalProperties": true
+    },
+
+    "evidence_refs": {
+      "type": "array",
+      "items": { "type": "string", "format": "uuid" }
+    },
+
+    "supersedes": { "type": "string", "format": "uuid" },
+    "superseded_by": { "type": "string", "format": "uuid" },
+
+    "created_at": { "type": "string", "format": "date-time" },
+    "created_by": { "type": "string" },
+    "updated_at": { "type": "string", "format": "date-time" },
+    "updated_by": { "type": "string" }
+  },
+
+  "allOf": [
+    {
+      "description": "A retired or revoked agent must not carry live Authority grants.",
+      "if": {
+        "required": ["lifecycle_state"],
+        "properties": { "lifecycle_state": { "enum": ["revoked", "retired"] } }
+      },
+      "then": {
+        "properties": { "authority_grants": { "maxItems": 0 } }
+      }
+    }
+  ],
+
+  "additionalProperties": false
+}

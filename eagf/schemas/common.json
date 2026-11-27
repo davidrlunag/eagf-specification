@@ -1,0 +1,197 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://alygn.us/schemas/common.json",
+  "title": "EAGF Common Definitions",
+  "description": "Shared definitions for the EAGF delegation and handoff record family. Every definition cites the requirement it exists to satisfy in draft-luna-eagf-agent-delegation-semantics.",
+  "$defs": {
+
+    "agent_id": {
+      "type": "string",
+      "description": "Stable identifier of a governed agent. MUST use an interoperable scheme (SPIFFE, DID, URN or HTTPS). A vendor-private scheme alone does not satisfy this requirement: a receiving organization must be able to resolve the identifier without knowing the sender's product.",
+      "pattern": "^(spiffe://|did:|urn:|https://)",
+      "examples": [
+        "spiffe://acme.example/agent/invoice-bot",
+        "did:web:partner.example:agents:settlement",
+        "https://agents.bank.example/id/payment-approver"
+      ]
+    },
+
+    "principal_id": {
+      "type": "string",
+      "description": "Identifier of the human, role or organizational unit that holds authority or accountability. REQ-6: an accountable owner MUST be identifiable and MUST NOT be inferred from causality or from who performed the action.",
+      "minLength": 3,
+      "examples": ["org:acme-legal-entity", "role:ap-supervisor", "person:employee-4711"]
+    },
+
+    "content_ref": {
+      "type": "object",
+      "description": "Content-bound reference to a preserved record. REQ-2: a mutable pointer alone (URL, database row id) does not satisfy a Decision reference; a digest of the preserved record does.",
+      "required": ["alg", "digest"],
+      "properties": {
+        "alg": {
+          "type": "string",
+          "enum": ["sha-256", "sha-384", "sha-512"],
+          "default": "sha-256"
+        },
+        "digest": {
+          "type": "string",
+          "description": "Base64url or hex digest of the canonicalised referenced record.",
+          "pattern": "^[A-Za-z0-9_\\-+/=]{32,128}$"
+        },
+        "uri": {
+          "type": "string",
+          "description": "Optional locator for retrieval. Never sufficient on its own."
+        }
+      },
+      "additionalProperties": false
+    },
+
+    "evidence_kind": {
+      "type": "string",
+      "description": "REQ-5 requires that Evidence distinguish at least these three kinds. HV-20 / ECA-CONF-EVD-004: an agent self-report MUST NOT be treated as proof of Action.",
+      "enum": ["self_report", "platform_record", "externally_verifiable"]
+    },
+
+    "qualified_confidence": {
+      "type": "object",
+      "description": "Confidence as a qualified Judgment, never a naked number. ECA-CONF-ASM-002 requires an identifiable scale and interpretation; ECA-CONF-ASM-003 forbids reading a Confidence as a Probability unless the method says so.",
+      "required": ["value", "scale", "method"],
+      "properties": {
+        "value": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "scale": {
+          "type": "string",
+          "enum": ["ratio_0_1", "ordinal_low_medium_high"],
+          "description": "Interpretation of value."
+        },
+        "method": {
+          "type": "string",
+          "minLength": 3,
+          "description": "How the value was produced. Required so that a consumer can tell what the number means."
+        },
+        "is_probability": {
+          "type": "boolean",
+          "default": false,
+          "description": "True only when method defines probabilistic semantics (ECA-CONF-ASM-003)."
+        }
+      },
+      "additionalProperties": false
+    },
+
+    "bounded_authority_scope": {
+      "type": "object",
+      "description": "REQ-1: a Delegation or handoff MUST carry a bounded Authority scope that is a subset of the delegator's Authority and Purpose, including purpose, limits and the delegator's identity. Infrastructure permission is NOT Authority (RM-003C) and MUST NOT be modelled as a list of permitted action names.",
+      "required": ["purpose", "delegator", "excludes"],
+      "properties": {
+        "purpose": {
+          "type": "string",
+          "minLength": 3,
+          "description": "Why this scope exists, in organizational terms."
+        },
+        "delegator": {
+          "$ref": "https://alygn.us/schemas/common.json#/$defs/principal_id",
+          "description": "Who is passing this Authority. Required by REQ-1."
+        },
+        "excludes": {
+          "type": "array",
+          "description": "What is explicitly NOT delegated. REQ-1 requires limits; an empty list is not a limit.",
+          "items": { "type": "string", "minLength": 1 },
+          "minItems": 1
+        },
+        "granted_by_decision": {
+          "$ref": "#/$defs/decision_ref",
+          "description": "The Decision that grants this scope, when one exists."
+        },
+        "valid_from": { "type": "string", "format": "date-time" },
+        "valid_until": {
+          "type": "string",
+          "format": "date-time",
+          "description": "End of the Validity Window. REQ-2: absence MUST NOT be read as continuing validity when the profile claims time bounds."
+        },
+        "cumulative_bound": {
+          "type": "object",
+          "description": "REQ-1: an Agent MUST NOT be able to exhaust its mandate through many individually in-scope Actions.",
+          "required": ["kind", "limit"],
+          "properties": {
+            "kind": { "type": "string", "enum": ["count", "spend", "rate"] },
+            "limit": { "type": "number", "exclusiveMinimum": 0 },
+            "unit": { "type": "string" },
+            "window": { "type": "string", "description": "e.g. PT1H, P1D, P1M" }
+          },
+          "additionalProperties": false
+        },
+        "chain_depth_remaining": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "How many further Delegations this scope may traverse."
+        }
+      },
+      "additionalProperties": false
+    },
+
+    "decision_ref": {
+      "type": "object",
+      "description": "REQ-2: a reference that lets an independent implementation identify the exact Decision that authorized an Action, even if the originating system changes, migrates or disappears.",
+      "required": ["decision_id", "record_ref"],
+      "properties": {
+        "decision_id": { "type": "string", "format": "uuid" },
+        "record_ref": { "$ref": "https://alygn.us/schemas/common.json#/$defs/content_ref" },
+        "resolved": {
+          "type": "boolean",
+          "description": "Whether a verifier successfully resolved this reference to a Decision record."
+        }
+      },
+      "additionalProperties": false
+    },
+
+    "revocation_status": {
+      "type": "object",
+      "description": "REQ-2 / Security Considerations: a verifier MUST be able to establish status at time of use, not only at issuance.",
+      "required": ["status", "checked_at"],
+      "properties": {
+        "status": {
+          "type": "string",
+          "enum": ["active", "revoked", "expired", "superseded", "unknown"]
+        },
+        "checked_at": { "type": "string", "format": "date-time" },
+        "revoked_at": { "type": "string", "format": "date-time" },
+        "superseded_by": { "type": "string", "format": "uuid" },
+        "evidence_ref": { "type": "string", "format": "uuid" }
+      },
+      "additionalProperties": false
+    },
+
+    "integrity": {
+      "type": "object",
+      "description": "REQ-8: Historical Integrity requires an append-only, content-bound record that a third party can verify. A token chain's hop linkage MAY support other requirements but MUST NOT by itself be treated as satisfying REQ-8.",
+      "properties": {
+        "record_digest": { "$ref": "https://alygn.us/schemas/common.json#/$defs/content_ref" },
+        "prev_digest": { "$ref": "https://alygn.us/schemas/common.json#/$defs/content_ref" },
+        "signature": {
+          "type": "object",
+          "properties": {
+            "alg": { "type": "string" },
+            "key_ref": { "type": "string" },
+            "value": { "type": "string" }
+          },
+          "additionalProperties": false
+        },
+        "log_receipt": {
+          "type": "object",
+          "description": "Transparency-log inclusion proof, when the record is anchored.",
+          "properties": {
+            "log_id": { "type": "string" },
+            "leaf_index": { "type": "integer", "minimum": 0 },
+            "inclusion_proof": { "type": "string" },
+            "witnessed_head": { "type": "string" }
+          },
+          "additionalProperties": false
+        }
+      },
+      "additionalProperties": false
+    }
+  }
+}

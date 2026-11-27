@@ -1,0 +1,18 @@
+{
+  "evidence_id": "a1b2c3d4-e5f6-4a7b-8c9d-0e1f2a3b4c5d",
+  "subject_agent": "spiffe://acme.example/agent/invoice-bot",
+  "kind": "self_report",
+  "assertion": "Invoice 4471 was routed to the supervisor approval queue.",
+  "produced_by": "spiffe://acme.example/agent/invoice-bot",
+  "source_system": "agent runtime",
+  "value": { "invoice_id": "INV-4471", "queue": "ap-supervisor" },
+  "confidence": {
+    "value": 0.6,
+    "scale": "ratio_0_1",
+    "method": "agent emitted a structured status event at end of run",
+    "is_probability": false
+  },
+  "recorded_at": "2026-11-26T08:00:00Z",
+  "recorded_by": "system:agent-runtime",
+  "reasoning": "Indicates routing intent only. Does not establish that a supervisor saw the invoice."
+}

@@ -1,0 +1,125 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://alygn.us/schemas/evidence.json",
+  "title": "Evidence",
+  "description": "Material that supports or challenges a Claim. Supporting Evidence does NOT make a Claim true (ECA-CONF-SEM-002). Requirement source: REQ-5 and HV-20 of draft-luna-eagf-agent-delegation-semantics-03.",
+  "type": "object",
+  "required": ["evidence_id", "subject_agent", "kind", "assertion", "produced_by", "recorded_at"],
+  "properties": {
+
+    "evidence_id": {
+      "type": "string",
+      "format": "uuid"
+    },
+
+    "subject_agent": {
+      "$ref": "https://alygn.us/schemas/common.json#/$defs/agent_id",
+      "description": "The agent this Evidence is about."
+    },
+
+    "kind": {
+      "$ref": "https://alygn.us/schemas/common.json#/$defs/evidence_kind"
+    },
+
+    "assertion": {
+      "type": "string",
+      "minLength": 5,
+      "description": "The proposition this Evidence bears on, stated as a Claim. Evidence is about a Claim; it is not itself a fact."
+    },
+
+    "produced_by": {
+      "type": "string",
+      "minLength": 3,
+      "description": "Who or what produced this Evidence. When kind is self_report this is the subject agent itself.",
+      "examples": ["spiffe://acme.example/agent/invoice-bot", "system:bedrock-agentcore", "org:external-auditor"]
+    },
+
+    "attested_by": {
+      "type": "string",
+      "minLength": 3,
+      "description": "Independent party that verified the assertion. REQUIRED when kind is externally_verifiable. An agent MUST NOT attest its own report."
+    },
+
+    "source_system": {
+      "type": "string",
+      "description": "Originating platform or runtime, e.g. runtime, SIEM, gateway."
+    },
+
+    "value": {
+      "type": "object",
+      "description": "The evidence content itself."
+    },
+
+    "confidence": {
+      "$ref": "https://alygn.us/schemas/common.json#/$defs/qualified_confidence"
+    },
+
+    "supports": {
+      "type": "array",
+      "description": "Claims this Evidence supports.",
+      "items": { "$ref": "https://alygn.us/schemas/common.json#/$defs/content_ref" }
+    },
+
+    "challenges": {
+      "type": "array",
+      "description": "Claims this Evidence contradicts. ECA-CONF-EVD-001: conflicting Evidence SHOULD be representable without premature resolution.",
+      "items": { "$ref": "https://alygn.us/schemas/common.json#/$defs/content_ref" }
+    },
+
+    "observed_at": { "type": "string", "format": "date-time" },
+    "recorded_at": { "type": "string", "format": "date-time" },
+    "recorded_by": { "type": "string" },
+
+    "expires_at": {
+      "type": "string",
+      "format": "date-time",
+      "description": "When this Evidence becomes stale. Stale Evidence MUST NOT be silently reused as if current."
+    },
+
+    "integrity": {
+      "$ref": "https://alygn.us/schemas/common.json#/$defs/integrity"
+    },
+
+    "handling": {
+      "type": "object",
+      "description": "Privacy Considerations: Evidence may contain personal or confidential data.",
+      "properties": {
+        "classification": {
+          "type": "string",
+          "enum": ["public", "internal", "confidential", "restricted"]
+        },
+        "retention_until": { "type": "string", "format": "date-time" },
+        "redaction_note": { "type": "string" }
+      },
+      "additionalProperties": false
+    },
+
+    "reasoning": {
+      "type": "string",
+      "description": "Why this Evidence is material to the assertion."
+    }
+  },
+
+  "allOf": [
+    {
+      "description": "An externally verifiable Evidence record must name its independent attestor; otherwise it is at most a platform record.",
+      "if": {
+        "required": ["kind"],
+        "properties": { "kind": { "const": "externally_verifiable" } }
+      },
+      "then": { "required": ["attested_by"] }
+    },
+    {
+      "description": "A self-report must not claim an independent attestor: that would be the exact collapse HV-20 forbids.",
+      "if": {
+        "required": ["kind"],
+        "properties": { "kind": { "const": "self_report" } }
+      },
+      "then": {
+        "not": { "required": ["attested_by"] }
+      }
+    }
+  ],
+
+  "additionalProperties": false
+}

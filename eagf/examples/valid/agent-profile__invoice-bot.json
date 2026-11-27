@@ -1,0 +1,39 @@
+{
+  "agent_id": "spiffe://acme.example/agent/invoice-bot",
+  "aliases": ["alygin://acme.example/autonomous/invoice-bot"],
+  "display_name": "Invoice Approval Assistant",
+  "accountable_owner": {
+    "principal": "org:acme-ap-operations",
+    "kind": "organizational_unit",
+    "resolvable_at": "https://directory.acme.example/units/ap-operations"
+  },
+  "purpose": {
+    "statement": "Prepare supplier invoice recommendations for the accounts payable team.",
+    "capability": "ap.invoice.recommendation",
+    "exclusions": [
+      "must not execute payments",
+      "must not change vendor master data"
+    ]
+  },
+  "authority_grants": [
+    {
+      "purpose": "propose_invoice_approval",
+      "delegator": "role:ap-supervisor",
+      "excludes": ["payment_execution", "vendor_master_data_change"],
+      "valid_until": "2027-02-01T00:00:00Z",
+      "cumulative_bound": { "kind": "count", "limit": 500, "window": "P1M" },
+      "chain_depth_remaining": 1
+    }
+  ],
+  "lifecycle_state": "active",
+  "state_changed_at": "2026-11-01T10:00:00Z",
+  "agent_type": "semi-autonomous",
+  "runtime": {
+    "provider": "aws-bedrock-agentcore",
+    "model": "claude-sonnet",
+    "deployment": "production",
+    "version": "1.4.0"
+  },
+  "created_at": "2026-11-01T09:55:00Z",
+  "created_by": "person:employee-4711"
+}

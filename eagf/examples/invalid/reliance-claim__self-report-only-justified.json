@@ -1,0 +1,16 @@
+{
+  "reliance_id": "1a1b2c3d-4e5f-4a6b-8c7d-9e0f1a2b3c4e",
+  "agent_id": "spiffe://acme.example/agent/invoice-bot",
+  "question": "may_approve_payment_up_to_5000_usd",
+  "context": { "purpose": "accounts_payable_automation" },
+  "justified": "JUSTIFIED",
+  "basis": [
+    {
+      "evidence_id": "a1b2c3d4-e5f6-4a7b-8c9d-0e1f2a3b4c5d",
+      "evidence_kind": "self_report",
+      "role": "supports"
+    }
+  ],
+  "not_established": [],
+  "evaluated_at": "2026-11-26T09:30:00Z"
+}

@@ -1,0 +1,17 @@
+{
+  "reliance_id": "0a1b2c3d-4e5f-4a6b-8c7d-9e0f1a2b3c4d",
+  "agent_id": "spiffe://acme.example/agent/invoice-bot",
+  "question": "is_this_agent_trusted",
+  "context": { "purpose": "accounts_payable_automation" },
+  "justified": "JUSTIFIED",
+  "basis": [],
+  "not_established": [],
+  "evaluated_at": "2026-11-26T09:30:00Z",
+  "score": 87,
+  "verdict_dimensions": {
+    "identity": 22,
+    "behavior": 19,
+    "policy": 23,
+    "context": 23
+  }
+}

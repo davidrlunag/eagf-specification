@@ -1,0 +1,160 @@
+"""Command line entry point for the conformance artefacts.
+
+Everything is runnable with a bare Python 3.9+ interpreter: no pytest, no
+jsonschema, no network.
+
+    python -m eagf.validate_cli --selftest    # full suite
+    python -m eagf.validate_cli --examples     # example corpus only
+    python -m eagf.validate_cli record.json    # one record
+"""
+from __future__ import annotations
+
+import argparse
+import inspect
+import json
+import sys
+import traceback
+from pathlib import Path
+
+from . import validation
+
+PKG = Path(__file__).resolve().parent
+SCHEMA_DIR = PKG / "schemas"
+EXAMPLES_DIR = PKG / "examples"
+
+
+def infer_schema(doc: dict) -> str | None:
+    if "reliance_id" in doc:
+        return "reliance-claim"
+    if "recommendation_id" in doc:
+        return "recommendation"
+    if "decision_id" in doc:
+        return "decision"
+    if "evidence_id" in doc:
+        return "evidence"
+    if "accountable_owner" in doc:
+        return "agent-profile"
+    return None
+
+
+def run_examples() -> int:
+    """valid/ must conform; invalid/ must be rejected."""
+    failures = 0
+    checked = 0
+
+    for kind, should_pass in (("valid", True), ("invalid", False)):
+        directory = EXAMPLES_DIR / kind
+        if not directory.exists():
+            continue
+        for path in sorted(directory.glob("*.json")):
+            schema_name = path.name.split("__")[0]
+            doc = json.loads(path.read_text(encoding="utf-8"))
+            errors = validation.validate_record(doc, schema_name)
+            checked += 1
+
+            if should_pass and errors:
+                failures += 1
+                print(f"FAIL  {kind}/{path.name} should conform but did not:")
+                for message in errors:
+                    print(f"  at {message}")
+            elif not should_pass and not errors:
+                failures += 1
+                print(f"FAIL  {kind}/{path.name} should be rejected but conformed.")
+            elif not should_pass:
+                print(f"ok    {kind}/{path.name} rejected as intended")
+            else:
+                print(f"ok    {kind}/{path.name}")
+
+    print(f"\n{checked} example(s) checked, {failures} unexpected result(s).")
+    return 1 if failures else 0
+
+
+def check_schema_hygiene() -> int:
+    """Every schema must declare 2020-12 and an $id."""
+    failures = 0
+    for path in sorted(SCHEMA_DIR.glob("*.json")):
+        contents = json.loads(path.read_text(encoding="utf-8"))
+        if not contents.get("$schema", "").endswith("2020-12/schema"):
+            print(f"FAIL  {path.name}: does not declare JSON Schema 2020-12")
+            failures += 1
+        if "$id" not in contents:
+            print(f"FAIL  {path.name}: has no $id")
+            failures += 1
+    print(f"schema hygiene: {failures} problem(s)")
+    return failures
+
+
+def run_selftest() -> int:
+    from . import selftest
+
+    failures: list[tuple[str, str]] = []
+    ran = 0
+
+    for name, fn in sorted(vars(selftest).items()):
+        if not name.startswith("test_") or not callable(fn):
+            continue
+        if inspect.signature(fn).parameters:
+            continue
+        ran += 1
+        try:
+            fn()
+        except Exception:
+            failures.append((name, traceback.format_exc()))
+            print(f"FAIL  {name}")
+        else:
+            print(f"ok    {name}")
+
+    print()
+    hygiene = check_schema_hygiene()
+    print()
+    example_rc = run_examples()
+
+    if failures:
+        print()
+        for name, tb in failures:
+            print(f"--- {name}\n{tb}")
+
+    print(f"\n{ran} check(s) run, {len(failures)} failed.")
+    return 1 if failures or hygiene or example_rc else 0
+
+
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("document", nargs="?", help="JSON file to validate")
+    parser.add_argument("--schema", choices=validation.KINDS, help="schema to use")
+    parser.add_argument("--examples", action="store_true",
+                        help="validate the bundled examples only")
+    parser.add_argument("--selftest", action="store_true",
+                        help="run the full conformance suite")
+    args = parser.parse_args(argv)
+
+    print(f"backend: {validation.backend()}")
+    print(f"schemas: {validation.schema_dir()}\n")
+
+    if args.selftest:
+        return run_selftest()
+    if args.examples:
+        return run_examples()
+
+    if not args.document:
+        parser.error("provide a document, or use --examples / --selftest")
+
+    doc = json.loads(Path(args.document).read_text(encoding="utf-8"))
+    name = args.schema or infer_schema(doc)
+    if name is None:
+        print("Could not infer a schema; pass --schema explicitly.", file=sys.stderr)
+        return 2
+
+    errors = validation.validate_record(doc, name)
+    if not errors:
+        print(f"VALID as {name}")
+        return 0
+
+    print(f"INVALID as {name} ({len(errors)} error(s)):")
+    for message in errors:
+        print(f"  at {message}")
+    return 1
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

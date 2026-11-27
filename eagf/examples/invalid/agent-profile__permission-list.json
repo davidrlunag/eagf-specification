@@ -1,0 +1,13 @@
+{
+  "agent_id": "spiffe://acme.example/agent/invoice-bot",
+  "accountable_owner": {
+    "principal": "org:acme-ap-operations",
+    "kind": "organizational_unit"
+  },
+  "purpose": {
+    "statement": "Prepare supplier invoice recommendations.",
+    "exclusions": ["must not execute payments"]
+  },
+  "lifecycle_state": "active",
+  "authority": ["read_invoices", "approve_payment", "write_vendor_master"]
+}

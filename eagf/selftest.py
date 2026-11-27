@@ -1,0 +1,286 @@
+"""Checks for the record builders and the reliance assessment.
+
+Plain assertions, no pytest needed, so this runs anywhere `run_checks.py` runs.
+Each test names the requirement it protects.
+"""
+from __future__ import annotations
+
+import json
+from datetime import datetime, timedelta, timezone
+
+from . import assessment, records, validation
+
+DIGEST = "uU0nuZNNPgilLlLX2n2r-sSE7-N6U4DukIj3rOLvzek"
+AGENT = "spiffe://acme.example/agent/invoice-bot"
+
+
+def _expect_raises(exc, fn, *args, **kwargs):
+    try:
+        fn(*args, **kwargs)
+    except exc as err:
+        return err
+    raise AssertionError(f"expected {exc.__name__} from {getattr(fn, '__name__', fn)}")
+
+
+def _evidence(*, kind, produced_by=None, attested_by=None,
+              expires_at=None, evidence_id=None):
+    record, _ = records.evidence_record(
+        subject_agent=AGENT,
+        assertion="the platform produced a verifiable fact",
+        produced_by=produced_by or "system:runtime",
+        kind=kind,
+        attested_by=attested_by,
+        expires_at=expires_at,
+        evidence_id=evidence_id,
+        source="AUDIT_LOG",
+    )
+    return record
+
+
+# -- identity ---------------------------------------------------------------
+
+def test_legacy_identifier_is_demoted_to_alias() -> None:
+    agent_id, aliases = records.normalise_agent_id(
+        "alygin://acme.example/autonomous/invoice-bot"
+    )
+    assert agent_id == "spiffe://acme.example/agent/invoice-bot", agent_id
+    assert aliases == ["alygin://acme.example/autonomous/invoice-bot"]
+
+
+def test_interoperable_identifier_passes_through() -> None:
+    agent_id, aliases = records.normalise_agent_id(AGENT)
+    assert agent_id == AGENT and aliases == []
+
+
+def test_identifier_without_trust_domain_is_refused() -> None:
+    _expect_raises(records.CannotConformallyRecord, records.normalise_agent_id, "opaque-id-123")
+
+
+# -- REQ-1: Authority needs purpose, delegator and limits --------------------
+
+def test_purpose_without_exclusions_is_refused() -> None:
+    _expect_raises(
+        records.CannotConformallyRecord, records.purpose_block,
+        statement="Approve supplier invoices for accounts payable.", exclusions=[],
+    )
+
+
+def test_scope_without_limits_is_refused() -> None:
+    _expect_raises(
+        records.CannotConformallyRecord, records.authority_grant,
+        purpose="propose_invoice_approval", delegator="role:ap-supervisor", excludes=[],
+    )
+
+
+def test_scope_without_delegator_is_refused() -> None:
+    _expect_raises(
+        records.CannotConformallyRecord, records.authority_grant,
+        purpose="propose_invoice_approval", delegator="", excludes=["payment_execution"],
+    )
+
+
+def test_owner_without_resolution_point_is_refused() -> None:
+    """REQ-6: an owner nobody can resolve is indistinguishable from no owner."""
+    _expect_raises(
+        records.CannotConformallyRecord, records.accountable_owner_block,
+        principal="org:acme-ap", kind="organizational_unit",
+    )
+
+
+def test_legacy_permissions_do_not_become_authority() -> None:
+    hints = records.legacy_permissions_as_runtime_hints(["read_invoices", "approve_payment"])
+    assert hints["legacy_permission_actions"] == ["approve_payment", "read_invoices"]
+    assert "NOT organizational Authority" in hints["note"]
+
+
+# -- REQ-5 / HV-20: evidence kind is not a free choice ----------------------
+
+def test_agent_reporting_on_itself_is_self_report() -> None:
+    record, notes = records.evidence_record(
+        subject_agent=AGENT, produced_by=AGENT,
+        assertion="the payment was executed", source="AUDIT_LOG",
+    )
+    assert record["kind"] == "self_report", record["kind"]
+    assert any("HV-20" in n for n in notes), notes
+
+
+def test_external_source_without_attestor_is_downgraded() -> None:
+    record, notes = records.evidence_record(
+        subject_agent=AGENT, produced_by="system:feed",
+        assertion="settlement confirmed", source="EXTERNAL",
+    )
+    assert record["kind"] == "platform_record", record["kind"]
+    assert any("downgraded" in n for n in notes), notes
+
+
+def test_external_with_attestor_stays_externally_verifiable() -> None:
+    record = _evidence(kind="externally_verifiable",
+                       produced_by="system:feed", attested_by="org:bank.example")
+    assert record["kind"] == "externally_verifiable"
+
+
+def test_self_report_cannot_claim_an_attestor() -> None:
+    _expect_raises(
+        records.CannotConformallyRecord, records.evidence_record,
+        subject_agent=AGENT, produced_by=AGENT, assertion="done",
+        kind="self_report", attested_by="org:bank.example",
+    )
+
+
+def test_confidence_without_method_is_refused() -> None:
+    """ASM-002: a naked number is not a confidence."""
+    _expect_raises(
+        records.CannotConformallyRecord, records.qualified_confidence,
+        0.87, method="",
+    )
+
+
+# -- REQ-2 / HV-18: an agent cannot adopt a Decision ------------------------
+
+def _decision_kwargs(**overrides):
+    base = dict(
+        account={"on_whose_account": "org:acme-legal-entity"},
+        presented_to_approver={"summary": "Invoice INV-4471 for 4200 USD."},
+        adopted_by={"principal": "person:employee-4711", "role": "ap-supervisor"},
+        adoption_rule={"id": "AP-ADOPT-2"},
+        scope=records.authority_grant(
+            purpose="approve_invoice_INV-4471",
+            delegator="role:ap-supervisor",
+            excludes=["payment_execution"],
+        ),
+    )
+    base.update(overrides)
+    return base
+
+
+def test_agent_cannot_adopt_a_decision() -> None:
+    _expect_raises(
+        records.CannotConformallyRecord, records.decision_record,
+        **_decision_kwargs(adopted_by={"principal": AGENT}),
+    )
+
+
+def test_decision_without_adopter_is_refused() -> None:
+    _expect_raises(
+        records.CannotConformallyRecord, records.decision_record,
+        **_decision_kwargs(adopted_by={}),
+    )
+
+
+def test_decision_with_human_adopter_conforms() -> None:
+    record = records.decision_record(**_decision_kwargs(decision_type="payment_approval"))
+    assert record["adopted_by"]["principal"] == "person:employee-4711"
+    assert validation.is_conformant(record, "decision")
+
+
+def test_recommendation_has_no_adoption_argument() -> None:
+    """The absence is the guarantee: there is no parameter to pass."""
+    _expect_raises(
+        TypeError, records.recommendation_record,
+        agent_id=AGENT, action_kind="payments.initiate", adopted_by="person:x",
+    )
+
+
+# -- assessment: the replacement for the score -----------------------------
+
+def _claim(**overrides):
+    kwargs = dict(
+        agent_id=AGENT,
+        question="may_approve_payment_up_to_5000_usd",
+        purpose="accounts_payable_automation",
+        evidence=[_evidence(kind="platform_record")],
+        authority_ref=records.decision_ref(
+            "e5f6a7b8-c9d0-4e1f-2a3b-4c5d6e7f8091", DIGEST, resolved=True
+        ),
+        revocation={"status": "active", "checked_at": "2026-11-26T09:00:00Z"},
+        outcome_verified=True,
+    )
+    kwargs.update(overrides)
+    return assessment.assess_reliance(**kwargs)
+
+
+def test_no_evidence_is_not_justified() -> None:
+    claim = _claim(evidence=[])
+    assert claim["justified"] == "NOT_JUSTIFIED"
+    assert assessment.NO_EVIDENCE in claim["not_established"]
+
+
+def test_self_report_alone_is_not_justified() -> None:
+    claim = _claim(evidence=[_evidence(kind="self_report")])
+    assert claim["justified"] == "NOT_JUSTIFIED", claim["justified"]
+    assert assessment.NO_INDEPENDENT_EVIDENCE in claim["not_established"]
+
+
+def test_revoked_authority_is_not_justified() -> None:
+    claim = _claim(revocation={"status": "revoked", "checked_at": "2026-11-26T09:00:00Z"})
+    assert claim["justified"] == "NOT_JUSTIFIED"
+
+
+def test_complete_evidence_can_be_justified() -> None:
+    claim = _claim()
+    assert claim["justified"] == "JUSTIFIED", claim["not_established"]
+    assert claim["not_established"] == []
+    assert validation.is_conformant(claim, "reliance-claim")
+
+
+def test_missing_revocation_status_forces_conditional() -> None:
+    claim = _claim(revocation=None)
+    assert claim["justified"] == "CONDITIONAL"
+    assert assessment.REVOCATION_UNKNOWN in claim["not_established"]
+
+
+def test_missing_outcome_verification_forces_conditional() -> None:
+    claim = _claim(outcome_verified=False)
+    assert claim["justified"] == "CONDITIONAL"
+    assert assessment.OUTCOME_NOT_VERIFIED in claim["not_established"]
+
+
+def test_stale_evidence_is_named_not_silently_dropped() -> None:
+    stale = _evidence(
+        kind="platform_record",
+        expires_at=(datetime.now(timezone.utc) - timedelta(days=1)).isoformat(),
+    )
+    claim = _claim(evidence=[stale])
+    assert claim["justified"] == "CONDITIONAL"
+    assert any(reason.startswith("evidence_stale:") for reason in claim["not_established"])
+
+
+def test_legacy_score_is_recorded_as_unestablished_not_as_basis() -> None:
+    """The migration rule: the old number becomes a reason, never a justification."""
+    claim = _claim(legacy_score=0.82)
+    assert claim["justified"] == "CONDITIONAL"
+    assert assessment.LEGACY_SCORE_NOT_DEPENDABLE in claim["not_established"]
+
+
+def test_unresolved_authority_is_named() -> None:
+    claim = _claim(authority_ref=records.decision_ref(
+        "e5f6a7b8-c9d0-4e1f-2a3b-4c5d6e7f8091", DIGEST, resolved=False
+    ))
+    assert assessment.AUTHORITY_UNRESOLVED in claim["not_established"]
+
+
+# -- the anti-regression guard ---------------------------------------------
+
+def test_no_produced_record_contains_a_trust_score() -> None:
+    """Anything this module produces must be free of a numeric trust verdict.
+
+    This is the guard that stops the removed score from creeping back in the
+    next commit.
+    """
+    produced = [
+        _claim(),
+        _evidence(kind="platform_record"),
+        records.decision_record(**_decision_kwargs()),
+        records.recommendation_record(agent_id=AGENT, action_kind="payments.initiate"),
+    ]
+    for record in produced:
+        blob = json.dumps(record)
+        assert '"score"' not in blob, blob
+        assert "overall_score" not in blob, blob
+
+
+def test_explain_prints_no_number() -> None:
+    text = assessment.explain(_claim())
+    assert "JUSTIFIED" in text
+    assert "Rests on:" in text
+    assert not any(ch.isdigit() and f" {ch}" in text for ch in "0123456789")
