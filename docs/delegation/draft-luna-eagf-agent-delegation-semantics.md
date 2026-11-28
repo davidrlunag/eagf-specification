@@ -12,7 +12,7 @@ keyword:
   - governance
   - accountability
   - auditability
-date: 2026-11-26
+date: 2026-11-27
 stand_alone: yes
 pi: [toc, sortrefs, symrefs]
 
@@ -43,6 +43,8 @@ informative:
     date: 2026-11
     target: https://github.com/davidrlunag/eagf-specification
   I-D.ietf-wimse-aims:
+  I-D.agentproto-context-management-architecture:
+  I-D.srivastava-agentproto-handoff-context:
   I-D.asor-wimse-agent-delegation-chain:
   I-D.chen-oauth-agent-intent-token:
   I-D.ehstand-oversight-acts:
@@ -111,6 +113,17 @@ control-plane designers can preserve organizational meaning across boundaries.
 ## Relationship to Related Work {#related}
 
 This document is complementary to, and does not replace:
+
+* Dialog continuity and correlation work such as
+  [I-D.agentproto-context-management-architecture] and
+  [I-D.srivastava-agentproto-handoff-context], which carry handoff context,
+  correlation and references between agents.  These establish continuity and
+  carriage.  A propagated reference, including one that identifies an
+  authorization credential by digest, does not establish the organizational
+  Decision behind a delegated operation, nor whether the authority it rests on
+  still applies at the time of use.  That is the gap this document addresses,
+  and keeping the two apart is what allows dialog management to remain a dialog
+  protocol;
 
 * Identity and workload credential work such as [I-D.ietf-wimse-aims], OAuth
   and related authorization frameworks, which establish who is acting and what
