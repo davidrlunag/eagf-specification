@@ -46,10 +46,38 @@
       "additionalProperties": false
     },
 
-    "evidence_kind": {
+    "provenance": {
       "type": "string",
-      "description": "REQ-5 requires that Evidence distinguish at least these three kinds. HV-20 / ECA-CONF-EVD-004: an agent self-report MUST NOT be treated as proof of Action.",
-      "enum": ["self_report", "platform_record", "externally_verifiable"]
+      "description": "Who produced the record. Provenance only: it says nothing about whether anyone has attested or recomputed it. Provenance and verification are separate axes because attesting an assertion and recomputing a record are different acts, and a third-party record that nobody has attested and nobody has recomputed needs somewhere to live that does not look like a platform reporting on its own work. REQ-5 requires that Evidence distinguish at least the agent's own report from platform and externally verifiable evidence; HV-20 / ECA-CONF-EVD-004 forbid treating a self-report as proof of Action.",
+      "enum": ["self_report", "platform_record", "third_party_record"]
+    },
+
+    "verification": {
+      "type": "object",
+      "description": "What an independent party has done with this record, as distinct from who produced it. 'attested' means a party asserted the statement is true; 'recomputed' means a party independently recomputed the record and it matched. Neither is implied by provenance, and one does not imply the other.",
+      "required": ["state"],
+      "properties": {
+        "state": {
+          "type": "string",
+          "enum": ["not_checked", "attested", "recomputed", "failed"],
+          "description": "not_checked is a legitimate and useful value: it says the record is a claim and has not presented itself as verified."
+        },
+        "by": {
+          "type": "string",
+          "minLength": 3,
+          "description": "The independent party. REQUIRED when state is attested or recomputed, and it MUST NOT be the producer: naming the producer as its own attestor satisfies a schema and misstates a fact."
+        },
+        "at": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "method": {
+          "type": "string",
+          "minLength": 3,
+          "description": "How the verification was performed."
+        }
+      },
+      "additionalProperties": false
     },
 
     "qualified_confidence": {

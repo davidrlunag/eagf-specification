@@ -77,3 +77,17 @@ that the requirements can be tested rather than asserted.
 - Python code: BSD-3-Clause, per the copyright notice of the Internet-Draft,
   which states that Code Components extracted from the document must include
   Revised BSD License text.
+
+---
+
+**Schema change (2026-11-27): two axes.** `kind` is provenance only
+(`self_report`, `platform_record`, `third_party_record`). What an independent
+party has done with a record is carried separately in `verification`
+(`not_checked`, `attested`, `recomputed`, `failed`, with `by` and `method`).
+
+The single-axis enum this replaces had a value called `externally_verifiable`
+that required an attestor, so a record produced by an independent observer,
+attested by nobody and recomputed by nobody had no representation: as a
+platform record it hid the independence, and as externally verifiable it forced
+the producer to be named as its own attestor. Attesting an assertion and
+recomputing a record are different acts and are now different values.

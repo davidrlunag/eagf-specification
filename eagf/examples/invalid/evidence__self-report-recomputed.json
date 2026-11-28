@@ -4,6 +4,10 @@
   "kind": "self_report",
   "assertion": "The payment was executed successfully.",
   "produced_by": "spiffe://acme.example/agent/invoice-bot",
-  "attested_by": "org:bank.example",
+  "verification": {
+    "state": "recomputed",
+    "by": "org:bank.example",
+    "method": "settlement matched"
+  },
   "recorded_at": "2026-11-26T08:00:00Z"
 }

@@ -1,0 +1,15 @@
+{
+  "evidence_id": "9c4d5e6f-7a8b-4c9d-0e1f-2a3b4c5d6e70",
+  "subject_agent": "spiffe://acme.example/agent/invoice-bot",
+  "kind": "third_party_record",
+  "assertion": "The shipment left dock D2 on 2026-11-26.",
+  "produced_by": "org:inventory-observer",
+  "source_system": "yard observer",
+  "value": {
+    "dock": "D2",
+    "observed_at": "2026-11-26T06:40:00Z"
+  },
+  "observed_at": "2026-11-26T06:40:00Z",
+  "recorded_at": "2026-11-26T06:41:00Z",
+  "reasoning": "Produced by a party independent of the acting agent, attested by nobody, recomputed by nobody. That is a legitimate record and it says exactly what it is. An earlier revision of these schemas could express this only as a platform record, which hid the independence, or as externally verifiable, which would have required naming the observer as its own attestor."
+}

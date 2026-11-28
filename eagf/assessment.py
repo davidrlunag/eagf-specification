@@ -53,15 +53,26 @@ def _is_stale(record: dict[str, Any], as_of: datetime) -> bool:
 
 def basis_from_evidence(evidence: Sequence[dict[str, Any]],
                         question: str) -> list[dict[str, Any]]:
-    """Turn evidence records into claim basis items, preserving their kind."""
+    """Turn evidence records into claim basis items.
+
+    Provenance is restated so a reader can assess the conclusion without
+    dereferencing every record; verification state is restated for the same
+    reason, because "a third party produced it" and "somebody checked it" are
+    different facts and a conclusion should show both. On disagreement the
+    record wins.
+    """
     basis = []
     for record in evidence:
-        basis.append({
+        item: dict[str, Any] = {
             "evidence_id": record["evidence_id"],
             "evidence_kind": record["kind"],
             "supports": question,
             "role": "supports",
-        })
+        }
+        state = (record.get("verification") or {}).get("state")
+        if state:
+            item["verification_state"] = state
+        basis.append(item)
     return basis
 
 

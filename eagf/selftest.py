@@ -22,14 +22,14 @@ def _expect_raises(exc, fn, *args, **kwargs):
     raise AssertionError(f"expected {exc.__name__} from {getattr(fn, '__name__', fn)}")
 
 
-def _evidence(*, kind, produced_by=None, attested_by=None,
+def _evidence(*, kind, produced_by=None, verification=None,
               expires_at=None, evidence_id=None):
     record, _ = records.evidence_record(
         subject_agent=AGENT,
         assertion="the platform produced a verifiable fact",
         produced_by=produced_by or "system:runtime",
         kind=kind,
-        attested_by=attested_by,
+        verification=verification,
         expires_at=expires_at,
         evidence_id=evidence_id,
         source="AUDIT_LOG",
@@ -104,26 +104,73 @@ def test_agent_reporting_on_itself_is_self_report() -> None:
     assert any("HV-20" in n for n in notes), notes
 
 
-def test_external_source_without_attestor_is_downgraded() -> None:
+def test_external_source_becomes_third_party_provenance() -> None:
+    """Provenance is recorded; verification is not invented."""
     record, notes = records.evidence_record(
-        subject_agent=AGENT, produced_by="system:feed",
-        assertion="settlement confirmed", source="EXTERNAL",
+        subject_agent=AGENT, produced_by="org:inventory-observer",
+        assertion="shipment left the dock", source="EXTERNAL",
     )
-    assert record["kind"] == "platform_record", record["kind"]
-    assert any("downgraded" in n for n in notes), notes
+    assert record["kind"] == "third_party_record", record["kind"]
+    assert "verification" not in record
+    assert any("verification" in n for n in notes), notes
 
 
-def test_external_with_attestor_stays_externally_verifiable() -> None:
-    record = _evidence(kind="externally_verifiable",
-                       produced_by="system:feed", attested_by="org:bank.example")
-    assert record["kind"] == "externally_verifiable"
+def test_third_party_record_without_verification_is_expressible() -> None:
+    """The case the previous schema could not represent at all.
+
+    A record produced by an independent observer, attested by nobody and
+    recomputed by nobody, is a legitimate record. It must not have to look like
+    a platform reporting on its own work, and it must not have to name its own
+    producer as an attestor in order to validate.
+    """
+    record = _evidence(kind="third_party_record", produced_by="org:inventory-observer")
+    assert record["kind"] == "third_party_record"
+    assert "verification" not in record
+    assert not validation.validate_record(record, "evidence")
 
 
-def test_self_report_cannot_claim_an_attestor() -> None:
+def test_attested_and_recomputed_are_different_states() -> None:
+    attested = _evidence(
+        kind="platform_record", produced_by="system:merchant-feed",
+        verification={"state": "attested", "by": "org:bank.example"},
+    )
+    recomputed = _evidence(
+        kind="third_party_record", produced_by="org:bank.example",
+        verification={"state": "recomputed", "by": "org:auditor"},
+    )
+    assert attested["verification"]["state"] == "attested"
+    assert recomputed["verification"]["state"] == "recomputed"
+
+
+def test_verification_without_a_party_is_refused() -> None:
+    _expect_raises(
+        records.CannotConformallyRecord, records.evidence_record,
+        subject_agent=AGENT, produced_by="org:bank.example", assertion="settled",
+        kind="third_party_record", verification={"state": "recomputed"},
+    )
+
+
+def test_producer_cannot_attest_itself() -> None:
+    """A schema that requires a string cannot tell what the string names.
+
+    Naming the producer as its own attestor satisfies such a schema and misstates
+    a fact, so the builder refuses it. This is the check the earlier single-axis
+    model made unavoidable rather than preventable.
+    """
+    _expect_raises(
+        records.CannotConformallyRecord, records.evidence_record,
+        subject_agent=AGENT, produced_by="org:inventory-observer",
+        assertion="shipment left the dock", kind="third_party_record",
+        verification={"state": "attested", "by": "org:inventory-observer"},
+    )
+
+
+def test_self_report_cannot_be_attested_or_recomputed() -> None:
     _expect_raises(
         records.CannotConformallyRecord, records.evidence_record,
         subject_agent=AGENT, produced_by=AGENT, assertion="done",
-        kind="self_report", attested_by="org:bank.example",
+        kind="self_report",
+        verification={"state": "recomputed", "by": "org:bank.example"},
     )
 
 

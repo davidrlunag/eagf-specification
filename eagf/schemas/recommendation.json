@@ -40,7 +40,12 @@
         "required": ["evidence_id", "evidence_kind"],
         "properties": {
           "evidence_id": { "type": "string", "format": "uuid" },
-          "evidence_kind": { "$ref": "https://alygn.us/schemas/common.json#/$defs/evidence_kind" },
+          "evidence_kind": { "$ref": "https://alygn.us/schemas/common.json#/$defs/provenance" },
+          "verification_state": {
+            "type": "string",
+            "enum": ["not_checked", "attested", "recomputed", "failed"],
+            "description": "Restated from the evidence record so a reader can judge the basis without dereferencing. It must agree with the record, which wins on disagreement."
+          },
           "role": { "type": "string", "enum": ["supports", "challenges"] }
         },
         "additionalProperties": false

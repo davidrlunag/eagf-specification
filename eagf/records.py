@@ -25,7 +25,11 @@ from .validation import assert_conformant
 ALLOWED_ID_PREFIXES = ("spiffe://", "did:", "urn:", "https://")
 
 OWNER_KINDS = ("person", "role", "organizational_unit")
-EVIDENCE_KINDS = ("self_report", "platform_record", "externally_verifiable")
+PROVENANCE_KINDS = ("self_report", "platform_record", "third_party_record")
+VERIFICATION_STATES = ("not_checked", "attested", "recomputed", "failed")
+#: States that assert an independent party did something, and therefore require
+#: that party to be named.
+VERIFIED_STATES = ("attested", "recomputed")
 
 #: Legacy `AgentStatus` -> EAGF lifecycle_state (RM-007).
 LEGACY_LIFECYCLE = {
@@ -36,16 +40,16 @@ LEGACY_LIFECYCLE = {
     "RETIRED": "retired",
 }
 
-#: Legacy `Evidence.source` -> candidate kind. Explicitly a *candidate*: the
-#: final kind also depends on who produced the evidence and whether an
-#: independent attestor is named.
-LEGACY_SOURCE_TO_KIND = {
+#: Legacy `Evidence.source` -> provenance. Provenance only: whether anyone
+#: attested or recomputed the record is a separate question, carried in
+#: `verification`.
+LEGACY_SOURCE_TO_PROVENANCE = {
     "REGISTRY": "platform_record",
     "AUDIT_LOG": "platform_record",
     "ASSESSMENT": "platform_record",
     "BEHAVIORAL": "platform_record",
     "CONTEXTUAL": "platform_record",
-    "EXTERNAL": "externally_verifiable",
+    "EXTERNAL": "third_party_record",
 }
 
 
@@ -286,28 +290,17 @@ def qualified_confidence(value: float, *, method: str,
     return {"value": float(value), "scale": scale, "method": method.strip()}
 
 
-def infer_evidence_kind(*, source: str | None, produced_by: str,
-                        subject_agent: str, attested_by: str | None) -> tuple[str, list[str]]:
-    """Infer the REQ-5 kind, returning the record's own uncertainty as notes."""
+def infer_provenance(*, source: str | None, produced_by: str,
+                     subject_agent: str) -> tuple[str, list[str]]:
+    """Infer provenance, returning the record's own uncertainty as notes.
+
+    Verification is deliberately *not* inferred. Whether an independent party
+    attested the assertion or recomputed the record is a fact the caller either
+    has or does not have; guessing it is how a schema ends up paying for
+    conformance with a false statement.
+    """
     notes: list[str] = []
-    candidate = LEGACY_SOURCE_TO_KIND.get((source or "").upper(), "platform_record")
-
-    if attested_by:
-        kind = "externally_verifiable" if candidate == "externally_verifiable" else "platform_record"
-        if candidate == "externally_verifiable":
-            return kind, notes
-        notes.append(
-            "source suggested platform_record but an attestor is named; recorded as "
-            "platform_record because the source was not EXTERNAL"
-        )
-        return kind, notes
-
-    if candidate == "externally_verifiable":
-        notes.append(
-            "source was EXTERNAL but no attested_by was supplied; downgraded to "
-            "platform_record rather than claiming independent verification"
-        )
-        return "platform_record", notes
+    candidate = LEGACY_SOURCE_TO_PROVENANCE.get((source or "").upper(), "platform_record")
 
     if produced_by == subject_agent:
         notes.append(
@@ -315,13 +308,21 @@ def infer_evidence_kind(*, source: str | None, produced_by: str,
         )
         return "self_report", notes
 
+    if candidate == "third_party_record":
+        notes.append(
+            "source was EXTERNAL; recorded as third_party_record. Independence is "
+            "stated; whether anyone attested or recomputed it is a different fact "
+            "and belongs in `verification`"
+        )
+        return "third_party_record", notes
+
     return "platform_record", notes
 
 
 def evidence_record(*, subject_agent: str, assertion: str, produced_by: str,
                     source: str | None = None, kind: str | None = None,
                     value: dict[str, Any] | None = None,
-                    attested_by: str | None = None,
+                    verification: dict[str, Any] | None = None,
                     confidence: dict[str, Any] | None = None,
                     observed_at: Any = None, recorded_at: Any = None,
                     recorded_by: str | None = None, expires_at: Any = None,
@@ -333,28 +334,44 @@ def evidence_record(*, subject_agent: str, assertion: str, produced_by: str,
                     ) -> tuple[dict[str, Any], list[str]]:
     """Build an Evidence record. Returns `(record, notes)`.
 
-    `notes` explains any inference or downgrade, so a caller cannot silently
-    treat an inferred kind as a declared one.
+    `notes` explains any inference, so a caller cannot silently treat an
+    inferred provenance as a declared one.
     """
     notes: list[str] = []
     if kind is None:
-        kind, notes = infer_evidence_kind(
-            source=source, produced_by=produced_by,
-            subject_agent=subject_agent, attested_by=attested_by,
+        kind, notes = infer_provenance(
+            source=source, produced_by=produced_by, subject_agent=subject_agent,
         )
-    if kind not in EVIDENCE_KINDS:
-        raise CannotConformallyRecord("kind", f"expected one of {EVIDENCE_KINDS}, got {kind!r}")
-    if kind == "self_report" and attested_by:
+    if kind not in PROVENANCE_KINDS:
+        raise CannotConformallyRecord("kind", f"expected one of {PROVENANCE_KINDS}, got {kind!r}")
+
+    state = (verification or {}).get("state")
+    if state is not None and state not in VERIFICATION_STATES:
         raise CannotConformallyRecord(
-            "attested_by",
-            "a self-report must not name an independent attestor: that is the exact "
-            "collapse HV-20 forbids",
+            "verification.state",
+            f"expected one of {VERIFICATION_STATES}, got {state!r}",
         )
-    if kind == "externally_verifiable" and not attested_by:
-        raise CannotConformallyRecord(
-            "attested_by",
-            "externally_verifiable requires an independent attestor",
-        )
+    if state in VERIFIED_STATES:
+        by = (verification or {}).get("by")
+        if not by:
+            raise CannotConformallyRecord(
+                "verification.by",
+                "a record cannot claim to have been attested or recomputed without "
+                "naming the independent party that did it",
+            )
+        if by == produced_by:
+            raise CannotConformallyRecord(
+                "verification.by",
+                "the producer cannot be its own attestor: producing a record and "
+                "attesting or recomputing it are different acts, and naming the "
+                "producer here satisfies a schema while misstating a fact",
+            )
+        if kind == "self_report":
+            raise CannotConformallyRecord(
+                "verification.state",
+                "a self-report cannot be attested or recomputed by an independent "
+                "party at production time: that is the exact collapse HV-20 forbids",
+            )
 
     record: dict[str, Any] = {
         "evidence_id": evidence_id or str(uuid.uuid4()),
@@ -366,8 +383,8 @@ def evidence_record(*, subject_agent: str, assertion: str, produced_by: str,
     }
     if source:
         record["source_system"] = source
-    if attested_by:
-        record["attested_by"] = attested_by
+    if verification:
+        record["verification"] = verification
     if value:
         record["value"] = value
     if confidence:

@@ -50,7 +50,12 @@
         "required": ["evidence_id", "evidence_kind"],
         "properties": {
           "evidence_id": { "type": "string", "format": "uuid" },
-          "evidence_kind": { "$ref": "https://alygn.us/schemas/common.json#/$defs/evidence_kind" },
+          "evidence_kind": { "$ref": "https://alygn.us/schemas/common.json#/$defs/provenance" },
+          "verification_state": {
+            "type": "string",
+            "enum": ["not_checked", "attested", "recomputed", "failed"],
+            "description": "Restated from the evidence record so a reader can see whether anything behind this claim was ever checked by an independent party, without dereferencing every record. The record wins on disagreement."
+          },
           "supports": { "type": "string", "description": "Which part of the question this bears on." },
           "role": { "type": "string", "enum": ["supports", "challenges"] }
         },

@@ -2,7 +2,8 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://alygn.us/schemas/evidence.json",
   "title": "Evidence",
-  "description": "Material that supports or challenges a Claim. Supporting Evidence does NOT make a Claim true (ECA-CONF-SEM-002). Requirement source: REQ-5 and HV-20 of draft-luna-eagf-agent-delegation-semantics-03.",
+  "description": "Material that supports or challenges a Claim. Supporting Evidence does NOT make a Claim true (ECA-CONF-SEM-002). Requirement source: REQ-5 and HV-20 of draft-luna-eagf-agent-delegation-semantics.",
+  "$comment": "Two axes, deliberately. `kind` is provenance: who produced the record. `verification` is what an independent party has done with it. An earlier revision collapsed them into one enum with a value called externally_verifiable, which forced a choice between failing conformance and naming the producer as its own attestor. A record produced by an independent observer, attested by nobody and recomputed by nobody, had no representation at all.",
   "type": "object",
   "required": ["evidence_id", "subject_agent", "kind", "assertion", "produced_by", "recorded_at"],
   "properties": {
@@ -18,7 +19,7 @@
     },
 
     "kind": {
-      "$ref": "https://alygn.us/schemas/common.json#/$defs/evidence_kind"
+      "$ref": "https://alygn.us/schemas/common.json#/$defs/provenance"
     },
 
     "assertion": {
@@ -34,10 +35,9 @@
       "examples": ["spiffe://acme.example/agent/invoice-bot", "system:bedrock-agentcore", "org:external-auditor"]
     },
 
-    "attested_by": {
-      "type": "string",
-      "minLength": 3,
-      "description": "Independent party that verified the assertion. REQUIRED when kind is externally_verifiable. An agent MUST NOT attest its own report."
+    "verification": {
+      "$ref": "https://alygn.us/schemas/common.json#/$defs/verification",
+      "description": "What an independent party has done with this record. Omit it when nobody has done anything, or state not_checked explicitly; both mean the same thing and neither implies the record is verified."
     },
 
     "source_system": {
@@ -102,21 +102,41 @@
 
   "allOf": [
     {
-      "description": "An externally verifiable Evidence record must name its independent attestor; otherwise it is at most a platform record.",
-      "if": {
-        "required": ["kind"],
-        "properties": { "kind": { "const": "externally_verifiable" } }
-      },
-      "then": { "required": ["attested_by"] }
-    },
-    {
-      "description": "A self-report must not claim an independent attestor: that would be the exact collapse HV-20 forbids.",
+      "description": "A self-report is the producing agent's own statement. No independent party can have attested or recomputed it as a separate act, and permitting that is the exact collapse HV-20 forbids. not_checked remains allowed.",
       "if": {
         "required": ["kind"],
         "properties": { "kind": { "const": "self_report" } }
       },
       "then": {
-        "not": { "required": ["attested_by"] }
+        "properties": {
+          "verification": {
+            "not": {
+              "required": ["state"],
+              "properties": {
+                "state": { "enum": ["attested", "recomputed"] }
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "description": "Attesting and recomputing are acts of an independent party, so that party must be named. A record that says it was recomputed without saying by whom is not verifiable.",
+      "if": {
+        "required": ["verification"],
+        "properties": {
+          "verification": {
+            "required": ["state"],
+            "properties": {
+              "state": { "enum": ["attested", "recomputed"] }
+            }
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "verification": { "required": ["by"] }
+        }
       }
     }
   ],
