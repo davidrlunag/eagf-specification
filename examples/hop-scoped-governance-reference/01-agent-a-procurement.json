@@ -1,0 +1,55 @@
+{
+  "agent_id": "spiffe://acme.example/agent/procurement",
+  "display_name": "Procurement Agent (Acme Industrial)",
+  "accountable_owner": {
+    "principal": "org:acme-industrial-us-procurement",
+    "kind": "organizational_unit",
+    "resolvable_at": "https://directory.acme.example/units/procurement"
+  },
+  "purpose": {
+    "statement": "Prepare and negotiate replenishment orders for manufacturing lines at Acme Industrial.",
+    "capability": "procurement.replenishment",
+    "exclusions": [
+      "must not commit delivery schedules on behalf of a supplier",
+      "must not approve its own recommendations"
+    ]
+  },
+  "authority_grants": [
+    {
+      "purpose": "replenishment_order_line_4",
+      "delegator": "role:procurement-manager",
+      "excludes": [
+        "delivery_schedule_commitment",
+        "logistics_booking",
+        "price_renegotiation"
+      ],
+      "valid_from": "2026-11-20T00:00:00Z",
+      "valid_until": "2026-12-04T00:00:00Z",
+      "cumulative_bound": {
+        "kind": "spend",
+        "limit": 25000,
+        "unit": "USD"
+      },
+      "chain_depth_remaining": 1,
+      "granted_by_decision": {
+        "decision_id": "9f2c1a44-6b7e-4c1d-8a3f-2b6d5e7c8a10",
+        "record_ref": {
+          "alg": "sha-256",
+          "digest": "k3Jd9xQ2mT7vL0pR5bN8wY1cF4hK6sA2eG0uZ9iO3tD"
+        },
+        "resolved": true
+      }
+    }
+  ],
+  "lifecycle_state": "active",
+  "state_changed_at": "2026-11-20T08:05:00Z",
+  "agent_type": "semi-autonomous",
+  "runtime": {
+    "provider": "acme-internal",
+    "model": "internal-procurement-v2",
+    "deployment": "production",
+    "version": "2.7.1"
+  },
+  "created_at": "2026-11-20T08:00:00Z",
+  "created_by": "person:emma-okafor"
+}

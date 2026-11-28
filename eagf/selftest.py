@@ -284,3 +284,35 @@ def test_explain_prints_no_number() -> None:
     assert "JUSTIFIED" in text
     assert "Rests on:" in text
     assert not any(ch.isdigit() and f" {ch}" in text for ch in "0123456789")
+
+
+def test_authority_grant_may_cite_the_decision_that_created_it() -> None:
+    """A local $ref (#/$defs/...) inside common.json must resolve against
+    common.json.
+
+    It previously fell back to the enclosing schema, which silently required a
+    bounded_authority_scope where a decision_ref was declared. Found by the
+    hop-scoped fixture in examples/, not by the unit tests.
+    """
+    decision_id = "e5f6a7b8-c9d0-4e1f-2a3b-4c5d6e7f8091"
+    record = {
+        "agent_id": AGENT,
+        "accountable_owner": {"principal": "org:acme", "kind": "organizational_unit"},
+        "purpose": {
+            "statement": "Handle replenishment for manufacturing line four.",
+            "exclusions": ["delivery scheduling"],
+        },
+        "lifecycle_state": "active",
+        "authority_grants": [{
+            "purpose": "replenishment_order",
+            "delegator": "role:buyer",
+            "excludes": ["delivery_schedule_commitment"],
+            "granted_by_decision": {
+                "decision_id": decision_id,
+                "record_ref": {"alg": "sha-256", "digest": DIGEST},
+                "resolved": True,
+            },
+        }],
+    }
+    errors = validation.validate_record(record, "agent-profile")
+    assert not errors, errors

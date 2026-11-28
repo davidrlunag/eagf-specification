@@ -49,22 +49,30 @@ class Validator:
 
     # -- reference resolution ------------------------------------------------
 
-    def _resolve(self, ref: str, root: dict) -> dict:
+    def _resolve(self, ref: str, root: dict) -> tuple[dict, dict]:
+        """Resolve a reference to (schema_node, containing_document).
+
+        The containing document is what a local ``#/...`` reference resolves
+        against, so it has to be carried through recursion. Passing the
+        resolved fragment as the new root loses ``$defs`` and breaks every
+        nested local reference.
+        """
         if ref.startswith("#"):
-            target, node = root, ref
+            document, node = root, ref[1:]
         else:
             uri, _, fragment = ref.partition("#")
             if uri not in self._by_id:
                 raise SchemaError(f"unresolvable $ref: {ref}")
-            target, node = self._by_id[uri], fragment
+            document, node = self._by_id[uri], fragment
 
-        if not node.startswith("/"):
-            return target
-        current = target
+        if not node or not node.startswith("/"):
+            return document, document
+
+        current = document
         for token in node.lstrip("/").split("/"):
             token = token.replace("~1", "/").replace("~0", "~")
             current = current[token]
-        return current
+        return current, document
 
     def _check_keywords(self, schema: dict, path: str) -> None:
         unknown = set(schema) - SUPPORTED
@@ -83,12 +91,12 @@ class Validator:
         where = path or "<root>"
 
         if "$ref" in schema:
-            resolved = self._resolve(schema["$ref"], root)
-            out.extend(self.errors(instance, resolved, resolved, path))
+            target, document = self._resolve(schema["$ref"], root)
+            out.extend(self.errors(instance, target, document, path))
             # A sibling $ref plus constraints: evaluate the rest too.
             rest = {k: v for k, v in schema.items() if k != "$ref"}
             if set(rest) - {"description", "$comment"}:
-                out.extend(self.errors(instance, rest, root, path))
+                out.extend(self.errors(instance, rest, document, path))
             return out
 
         # type ---------------------------------------------------------------

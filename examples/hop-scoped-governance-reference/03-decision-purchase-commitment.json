@@ -1,0 +1,61 @@
+{
+  "decision_id": "9f2c1a44-6b7e-4c1d-8a3f-2b6d5e7c8a10",
+  "decision_type": "purchase_commitment",
+  "is_adverse_determination": false,
+  "account": {
+    "on_whose_account": "org:acme-industrial-us",
+    "description": "Purchase obligation of Acme Industrial (US) toward Meridian Components."
+  },
+  "presented_to_approver": {
+    "summary": "Replenishment of line 4: commitment of up to 25,000 USD with Meridian Components (MER-1180) for machined housings, delivered to Plant 2. Supplier lead time quoted at 21 days. Delivery scheduling is not part of this approval.",
+    "material_context": {
+      "supplier": "MER-1180",
+      "line": "line-4",
+      "budget_remaining_usd": 41000,
+      "lead_time_quoted_days": 21
+    },
+    "alternatives_presented": [
+      "defer replenishment by one quarter",
+      "split the order across two suppliers"
+    ]
+  },
+  "adopted_by": {
+    "principal": "person:emma-okafor",
+    "role": "procurement-manager",
+    "standing_verified_at": "2026-11-20T10:14:00Z"
+  },
+  "adoption_rule": {
+    "id": "AP-PROC-4",
+    "version": "3",
+    "description": "A procurement manager adopts an agent recommendation for replenishment spend below 50,000 USD by explicit approval; purchase commitment and delivery scheduling are approved separately."
+  },
+  "scope": {
+    "purpose": "replenishment_order_line_4",
+    "delegator": "role:procurement-manager",
+    "excludes": [
+      "delivery_schedule_commitment",
+      "logistics_booking",
+      "price_renegotiation"
+    ],
+    "valid_from": "2026-11-20T10:20:00Z",
+    "valid_until": "2026-12-04T00:00:00Z",
+    "cumulative_bound": {
+      "kind": "spend",
+      "limit": 25000,
+      "unit": "USD"
+    }
+  },
+  "valid_from": "2026-11-20T10:20:00Z",
+  "valid_until": "2026-12-04T00:00:00Z",
+  "revocation": {
+    "status": "active",
+    "checked_at": "2026-11-27T09:02:00Z"
+  },
+  "adopted_at": "2026-11-20T10:20:00Z",
+  "integrity": {
+    "record_digest": {
+      "alg": "sha-256",
+      "digest": "k3Jd9xQ2mT7vL0pR5bN8wY1cF4hK6sA2eG0uZ9iO3tD"
+    }
+  }
+}

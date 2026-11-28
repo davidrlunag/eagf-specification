@@ -1,0 +1,47 @@
+{
+  "recommendation_id": "7b1d3e55-2c4a-4f6b-9d8e-1a3c5e7b9d20",
+  "agent_id": "spiffe://meridian.example/agent/order-intake",
+  "proposed_action": {
+    "kind": "delivery_schedule.commit",
+    "parameters": {
+      "customer_order": "ACME-PO-77431",
+      "requested_date": "2026-12-18",
+      "quantity": 1200,
+      "supplier": "MER-1180"
+    },
+    "target": "meridian://erp/delivery-schedule",
+    "irreversible": true
+  },
+  "basis": [
+    {
+      "evidence_id": "1c3e5a77-4f6b-4d8e-9a1b-3c5d7e9f2a40",
+      "evidence_kind": "platform_record",
+      "role": "supports"
+    },
+    {
+      "evidence_id": "2d4f6b88-5a7c-4e9f-8b2c-4d6e8f1a3b50",
+      "evidence_kind": "self_report",
+      "role": "supports"
+    }
+  ],
+  "confidence": {
+    "value": 0.7,
+    "scale": "ratio_0_1",
+    "method": "lead-time model output matched against the capacity calendar for week 51; method recorded per ASM-002"
+  },
+  "reasoning": "The replenishment task arrived with a decision reference that resolves to a record. Capacity exists to commit 2026-12-18, and the customer's requested date is achievable. The referenced decision's scope excludes delivery scheduling, so this commitment requires its own authorization.",
+  "context_qualification": {
+    "purpose": "supplier_order_intake",
+    "jurisdiction": "US",
+    "affected_population": "Plant 2 production line 4",
+    "assumptions": [
+      "quantity matches the purchase order already placed by Acme"
+    ],
+    "limitations": [
+      "delivery scheduling is excluded from the received decision's scope",
+      "the received decision does not name the supplier's obligations"
+    ]
+  },
+  "requires_decision": true,
+  "created_at": "2026-11-27T09:40:00Z"
+}

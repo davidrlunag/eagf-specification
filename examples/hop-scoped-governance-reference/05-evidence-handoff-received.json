@@ -1,0 +1,34 @@
+{
+  "evidence_id": "1c3e5a77-4f6b-4d8e-9a1b-3c5d7e9f2a40",
+  "subject_agent": "spiffe://meridian.example/agent/order-intake",
+  "kind": "platform_record",
+  "assertion": "A delegated replenishment task carrying a content-bound decision reference was received from Acme's procurement agent.",
+  "produced_by": "spiffe://meridian.example/agent/edge-gateway",
+  "source_system": "handoff ingress",
+  "value": {
+    "from": "spiffe://acme.example/agent/procurement",
+    "to": "spiffe://meridian.example/agent/order-intake",
+    "dialog_id": "dlg-7f3a91",
+    "handoff_id": "hof-2b8c44",
+    "decision_ref": "9f2c1a44-6b7e-4c1d-8a3f-2b6d5e7c8a10",
+    "decision_record_digest": "k3Jd9xQ2mT7vL0pR5bN8wY1cF4hK6sA2eG0uZ9iO3tD"
+  },
+  "confidence": {
+    "value": 0.99,
+    "scale": "ratio_0_1",
+    "method": "ingress verified transport integrity of the signed handoff and logged the payload digest"
+  },
+  "observed_at": "2026-11-27T09:31:00Z",
+  "recorded_at": "2026-11-27T09:31:02Z",
+  "recorded_by": "system:meridian-ingress",
+  "integrity": {
+    "record_digest": {
+      "alg": "sha-256",
+      "digest": "p8Lm2vR5xT9nQ3wB7cF1jK4sA6eH0uZ2iO5tD8gN1bY4"
+    }
+  },
+  "handling": {
+    "classification": "confidential"
+  },
+  "reasoning": "Establishes that the task and its reference arrived intact and are attributable to Acme's agent. It says nothing about whether the referenced decision applies to a delivery commitment, which is a separate assessment."
+}

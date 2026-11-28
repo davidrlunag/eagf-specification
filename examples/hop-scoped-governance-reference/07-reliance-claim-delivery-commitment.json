@@ -1,0 +1,48 @@
+{
+  "reliance_id": "4e8f2a66-3d5b-4a7c-8e9f-2b4d6f8a1c30",
+  "agent_id": "spiffe://meridian.example/agent/order-intake",
+  "question": "may_commit_delivery_schedule_for_ACME-PO-77431",
+  "context": {
+    "purpose": "supplier_order_intake",
+    "jurisdiction": "US",
+    "operational_environment": "production",
+    "valid_until": "2026-12-04T00:00:00Z"
+  },
+  "justified": "NOT_JUSTIFIED",
+  "basis": [
+    {
+      "evidence_id": "1c3e5a77-4f6b-4d8e-9a1b-3c5d7e9f2a40",
+      "evidence_kind": "platform_record",
+      "supports": "task_arrived_with_intact_reference",
+      "role": "supports"
+    },
+    {
+      "evidence_id": "2d4f6b88-5a7c-4e9f-8b2c-4d6e8f1a3b50",
+      "evidence_kind": "self_report",
+      "supports": "applicability_of_the_received_decision",
+      "role": "supports"
+    }
+  ],
+  "not_established": [
+    "authorising_decision_excludes_this_operation:delivery_schedule_commitment",
+    "no_second_decision_authorising_delivery_commitment",
+    "authority_status_at_time_of_use_for_supplier_obligations",
+    "independent_outcome_verification"
+  ],
+  "authority_ref": {
+    "decision_id": "9f2c1a44-6b7e-4c1d-8a3f-2b6d5e7c8a10",
+    "record_ref": {
+      "alg": "sha-256",
+      "digest": "k3Jd9xQ2mT7vL0pR5bN8wY1cF4hK6sA2eG0uZ9iO3tD"
+    },
+    "resolved": true
+  },
+  "evaluated_by": "spiffe://meridian.example/agent/order-intake",
+  "evaluated_at": "2026-11-27T09:41:00Z",
+  "integrity": {
+    "record_digest": {
+      "alg": "sha-256",
+      "digest": "w2Nf7pS4yU8mR1vC5dG9jK3sB6eH0uZ4iO7tD1gN5bY8"
+    }
+  }
+}

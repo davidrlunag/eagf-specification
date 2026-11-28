@@ -1,0 +1,44 @@
+{
+  "agent_id": "spiffe://meridian.example/agent/order-intake",
+  "display_name": "Order Intake Agent (Meridian Components)",
+  "accountable_owner": {
+    "principal": "org:meridian-components-order-desk",
+    "kind": "organizational_unit",
+    "resolvable_at": "https://directory.meridian.example/units/order-desk"
+  },
+  "purpose": {
+    "statement": "Receive customer purchase orders and confirm manufacturable delivery commitments.",
+    "capability": "order.intake.commitment",
+    "exclusions": [
+      "must not alter customer pricing",
+      "must not accept orders without a resolvable customer reference"
+    ]
+  },
+  "authority_grants": [
+    {
+      "purpose": "confirm_delivery_commitment",
+      "delegator": "role:order-desk-supervisor",
+      "excludes": [
+        "price_renegotiation",
+        "credit_terms_change"
+      ],
+      "valid_from": "2026-10-01T00:00:00Z",
+      "valid_until": "2027-03-31T00:00:00Z",
+      "cumulative_bound": {
+        "kind": "count",
+        "limit": 400,
+        "window": "P1M"
+      },
+      "chain_depth_remaining": 0
+    }
+  ],
+  "lifecycle_state": "active",
+  "state_changed_at": "2026-10-01T09:00:00Z",
+  "agent_type": "semi-autonomous",
+  "runtime": {
+    "provider": "meridian-internal",
+    "deployment": "production",
+    "version": "1.9.4"
+  },
+  "created_at": "2026-10-01T08:55:00Z"
+}
