@@ -1,0 +1,19 @@
+{
+  "evidence_id": "7e5d6f80-91a2-4db4-8e35-f6a7b8c9da05",
+  "subject_agent": "spiffe://acme.example/agent/shift-planner",
+  "kind": "third_party_record",
+  "assertion": "Ridgeline Freight booked a pickup for order ACME-PO-77431 on Friday 2026-12-11.",
+  "produced_by": "org:ridgeline-freight",
+  "source_system": "carrier portal",
+  "value": {
+    "order": "ACME-PO-77431",
+    "pickup_date": "2026-12-11",
+    "pickup_window": "07:00-11:00",
+    "dispatch_ref": "RFL-DSP-33915",
+    "reason_recorded": null,
+    "requested_by": "dispatcher"
+  },
+  "observed_at": "2026-12-01T15:30:00Z",
+  "recorded_at": "2026-12-01T15:30:12Z",
+  "reasoning": "The booking is observed and attributable to the carrier. The carrier is independent of the buyer's agent, so the provenance is third party. Nothing in the record says why Friday was chosen: value.reason_recorded is null because the portal has no field for it and the dispatcher wrote nothing. That absence is the unresolved condition this fixture turns on."
+}

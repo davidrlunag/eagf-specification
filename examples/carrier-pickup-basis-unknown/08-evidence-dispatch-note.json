@@ -1,0 +1,17 @@
+{
+  "evidence_id": "8f6e7091-a2b3-4ec5-9f46-a7b8c9daeb06",
+  "subject_agent": "spiffe://acme.example/agent/shift-planner",
+  "kind": "third_party_record",
+  "assertion": "A carrier dispatch note dated 2026-12-01 records that the dispatcher selected Friday 2026-12-11 because of the supplier's confirmation.",
+  "produced_by": "org:ridgeline-freight",
+  "source_system": "carrier dispatch records",
+  "value": {
+    "dispatch_ref": "RFL-DSP-33915",
+    "note_date": "2026-12-01",
+    "selection_basis_reference": "MER-CONF-88214",
+    "excerpt": "booked Fri per supplier conf 88214"
+  },
+  "observed_at": "2026-12-08T09:58:00Z",
+  "recorded_at": "2026-12-08T10:00:00Z",
+  "reasoning": "The note existed at T2 and was not available then. It is new evidence about an action already recorded, not a correction of that record: the pickup evidence stands as it was, and this note is added beside it. It establishes a link between the pickup and the confirmation. It does not establish that the date was correct."
+}

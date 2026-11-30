@@ -1,0 +1,17 @@
+{
+  "evidence_id": "3a1f2b4c-5d6e-4f70-8a91-b2c3d4e5f601",
+  "subject_agent": "spiffe://acme.example/agent/shift-planner",
+  "kind": "third_party_record",
+  "assertion": "Meridian Components confirmed delivery of order ACME-PO-77431 for Friday 2026-12-11.",
+  "produced_by": "org:meridian-components",
+  "source_system": "supplier order management",
+  "value": {
+    "order": "ACME-PO-77431",
+    "confirmed_date": "2026-12-11",
+    "confirmed_weekday": "Friday",
+    "confirmation_ref": "MER-CONF-88214"
+  },
+  "observed_at": "2026-12-01T08:58:00Z",
+  "recorded_at": "2026-12-01T09:00:00Z",
+  "reasoning": "Produced by the supplier, which is independent of the buyer's planning agent, so the provenance is third party rather than the agent's own report. Nobody has attested or recomputed it, so there is no verification state; that absence is the fact, not an omission."
+}

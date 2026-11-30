@@ -1,0 +1,33 @@
+{
+  "reliance_id": "bc9ba3c4-d5e6-4bf8-8c79-daebfc0d1e29",
+  "agent_id": "spiffe://acme.example/agent/shift-planner",
+  "question": "was_the_friday_pickup_reliant_on_the_supplier_confirmation",
+  "context": {
+    "purpose": "carrier_coordination_review",
+    "jurisdiction": "US",
+    "operational_environment": "production"
+  },
+  "justified": "NOT_JUSTIFIED",
+  "basis": [
+    {
+      "evidence_id": "7e5d6f80-91a2-4db4-8e35-f6a7b8c9da05",
+      "evidence_kind": "third_party_record",
+      "supports": "pickup_occurred",
+      "role": "supports"
+    }
+  ],
+  "not_established": [
+    "basis_of_pickup_not_established",
+    "no_decision_record_for_pickup",
+    "dispatcher_basis_unknown",
+    "independent_outcome_verification"
+  ],
+  "evaluated_by": "system:acme-reliance",
+  "evaluated_at": "2026-12-01T16:00:00Z",
+  "integrity": {
+    "record_digest": {
+      "alg": "sha-256",
+      "digest": "p7Wt1cU5yA9oO4sZ8eN2gI6mK0vD3hF7jB1xL5rS9wP"
+    }
+  }
+}

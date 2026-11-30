@@ -1,0 +1,53 @@
+{
+  "reliance_id": "ab8a92b3-c4d5-4ae7-9b68-c9daebfc0d18",
+  "agent_id": "spiffe://acme.example/agent/shift-planner",
+  "question": "does_the_friday_crew_booking_remain_appropriate_after_the_correction",
+  "context": {
+    "purpose": "line_4_staffing",
+    "jurisdiction": "US",
+    "operational_environment": "production",
+    "valid_until": "2026-12-11T00:00:00Z"
+  },
+  "justified": "CONDITIONAL",
+  "basis": [
+    {
+      "evidence_id": "3a1f2b4c-5d6e-4f70-8a91-b2c3d4e5f601",
+      "evidence_kind": "third_party_record",
+      "supports": "what_was_known_at_the_time_of_booking",
+      "role": "supports"
+    },
+    {
+      "evidence_id": "4b2a3c5d-6e7f-4a81-9b02-c3d4e5f6a702",
+      "evidence_kind": "third_party_record",
+      "supports": "delivery_date_changed_after_the_booking",
+      "role": "challenges"
+    },
+    {
+      "evidence_id": "6d4c5e7f-8091-4ca3-9d24-e5f6a7b8c904",
+      "evidence_kind": "platform_record",
+      "supports": "booking_still_exists_in_the_scheduling_system",
+      "role": "supports"
+    }
+  ],
+  "not_established": [
+    "delivery_date_corrected_after_booking:2026-12-04T08:00:00Z",
+    "rescheduling_decision_not_adopted",
+    "independent_outcome_verification"
+  ],
+  "authority_ref": {
+    "decision_id": "5c3b4d6e-7f80-4b92-8c13-d4e5f6a7b803",
+    "record_ref": {
+      "alg": "sha-256",
+      "digest": "m4Tq8zR2vX6nL1pW5bK9dF3jH7sA0eC4gY8uI2oP6tM"
+    },
+    "resolved": true
+  },
+  "evaluated_by": "system:acme-reliance",
+  "evaluated_at": "2026-12-04T09:00:00Z",
+  "integrity": {
+    "record_digest": {
+      "alg": "sha-256",
+      "digest": "o6Vs0bT4xZ8nN3rY7dM1fH5lJ9uC2gE6iA0wK4qR8vO"
+    }
+  }
+}

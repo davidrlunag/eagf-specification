@@ -1,0 +1,18 @@
+{
+  "evidence_id": "4b2a3c5d-6e7f-4a81-9b02-c3d4e5f6a702",
+  "subject_agent": "spiffe://acme.example/agent/shift-planner",
+  "kind": "third_party_record",
+  "assertion": "Meridian Components corrected the delivery of order ACME-PO-77431 from Friday 2026-12-11 to Monday 2026-12-14.",
+  "produced_by": "org:meridian-components",
+  "source_system": "supplier order management",
+  "value": {
+    "order": "ACME-PO-77431",
+    "previous_date": "2026-12-11",
+    "corrected_date": "2026-12-14",
+    "correction_ref": "MER-CONF-88214-R1",
+    "supersedes": "MER-CONF-88214"
+  },
+  "observed_at": "2026-12-04T07:58:00Z",
+  "recorded_at": "2026-12-04T08:00:00Z",
+  "reasoning": "The correction arrives after the crew booking was made. It changes what is true from T3 onward and does not change what was known at T2, which is the distinction the fixture exists to keep."
+}
