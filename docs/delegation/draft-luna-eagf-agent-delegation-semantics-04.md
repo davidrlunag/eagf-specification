@@ -12,7 +12,7 @@ keyword:
   - governance
   - accountability
   - auditability
-date: 2026-11-27
+date: 2026-11-30
 stand_alone: yes
 pi: [toc, sortrefs, symrefs]
 
@@ -191,8 +191,8 @@ with an explicit external-validation program.
 
 The key words "MUST", "MUST NOT", "REQUIRED", "SHALL", "SHALL NOT", "SHOULD",
 "SHOULD NOT", "RECOMMENDED", "NOT RECOMMENDED", "MAY", and "OPTIONAL" in this
-document are to be interpreted as described in BCP 14 [RFC2119] [RFC8174] when,
-and only when, they appear in all capitals, as shown here.
+document are to be interpreted as described in BCP 14 [RFC2119] and [RFC8174]
+when, and only when, they appear in all capitals, as shown here.
 
 # Terminology {#terminology}
 

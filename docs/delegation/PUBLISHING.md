@@ -3,7 +3,7 @@
 El fichero que se publica es este:
 
 ```
-docs/delegation/draft-luna-eagf-agent-delegation-semantics.md
+docs/delegation/draft-luna-eagf-agent-delegation-semantics-04.md
 ```
 
 Es fuente **kramdown-rfc**. No se envía al datatracker directamente: se convierte
