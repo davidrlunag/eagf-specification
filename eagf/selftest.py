@@ -363,3 +363,34 @@ def test_authority_grant_may_cite_the_decision_that_created_it() -> None:
     }
     errors = validation.validate_record(record, "agent-profile")
     assert not errors, errors
+
+
+def test_an_attempt_requires_a_party_for_every_state_but_not_checked() -> None:
+    """failed and unresolvable also record that someone acted.
+
+    A record saying resolution was attempted, without saying by whom, cannot be
+    checked by anyone reading it later.
+    """
+    for state in ("attested", "recomputed", "failed", "unresolvable"):
+        _expect_raises(
+            records.CannotConformallyRecord, records.evidence_record,
+            subject_agent=AGENT, produced_by="org:bank.example", assertion="settled",
+            kind="third_party_record", verification={"state": state},
+        )
+
+
+def test_unresolvable_is_distinct_from_failed_and_from_not_checked() -> None:
+    """A record nobody could resolve is not one that disagreed, and not one
+    nobody looked at."""
+    unresolvable = _evidence(
+        kind="platform_record", produced_by="system:ap-workflow",
+        verification={"state": "unresolvable", "by": "org:auditor"},
+    )
+    assert unresolvable["verification"]["state"] == "unresolvable"
+    assert not validation.validate_record(unresolvable, "evidence")
+
+    not_checked = _evidence(
+        kind="platform_record", produced_by="system:ap-workflow",
+        verification={"state": "not_checked"},
+    )
+    assert not validation.validate_record(not_checked, "evidence")

@@ -1,0 +1,19 @@
+{
+  "evidence_id": "1d4e6f80-9a2b-4c3d-8e4f-5a6b7c8d9e01",
+  "subject_agent": "spiffe://acme.example/agent/invoice-bot",
+  "kind": "platform_record",
+  "assertion": "Invoice INV-4471 was approved by an identified supervisor.",
+  "produced_by": "system:ap-workflow",
+  "verification": {
+    "state": "unresolvable",
+    "by": "org:external-auditor",
+    "at": "2026-11-28T09:15:00Z",
+    "method": "attempted to resolve the referenced approval record; the originating system no longer holds it and no preserved copy was available"
+  },
+  "value": {
+    "approved_by": "person:employee-4711",
+    "approval_ref": "APR-2026-1148"
+  },
+  "recorded_at": "2026-11-26T09:22:00Z",
+  "reasoning": "A resolution was attempted and could not be completed. This is not the same as a recomputation that mismatched, and neither is the same as nobody having looked. Recording it as not_checked would say nobody tried; recording it as failed would say the record was found and disagreed."
+}

@@ -113,7 +113,7 @@
             "not": {
               "required": ["state"],
               "properties": {
-                "state": { "enum": ["attested", "recomputed"] }
+                "state": { "enum": ["attested", "recomputed", "failed", "unresolvable"] }
               }
             }
           }
@@ -121,14 +121,14 @@
       }
     },
     {
-      "description": "Attesting and recomputing are acts of an independent party, so that party must be named. A record that says it was recomputed without saying by whom is not verifiable.",
+      "description": "Every state other than not_checked records that a party acted, so that party must be named. A record that says it was recomputed, or failed to resolve, without saying by whom is not verifiable.",
       "if": {
         "required": ["verification"],
         "properties": {
           "verification": {
             "required": ["state"],
             "properties": {
-              "state": { "enum": ["attested", "recomputed"] }
+              "state": { "enum": ["attested", "recomputed", "failed", "unresolvable"] }
             }
           }
         }

@@ -26,10 +26,10 @@ ALLOWED_ID_PREFIXES = ("spiffe://", "did:", "urn:", "https://")
 
 OWNER_KINDS = ("person", "role", "organizational_unit")
 PROVENANCE_KINDS = ("self_report", "platform_record", "third_party_record")
-VERIFICATION_STATES = ("not_checked", "attested", "recomputed", "failed")
-#: States that assert an independent party did something, and therefore require
-#: that party to be named.
-VERIFIED_STATES = ("attested", "recomputed")
+VERIFICATION_STATES = ("not_checked", "attested", "recomputed", "failed", "unresolvable")
+#: States that record a party having acted, and therefore require that party to
+#: be named. Only not_checked does not.
+VERIFIED_STATES = ("attested", "recomputed", "failed", "unresolvable")
 
 #: Legacy `AgentStatus` -> EAGF lifecycle_state (RM-007).
 LEGACY_LIFECYCLE = {

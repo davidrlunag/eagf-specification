@@ -59,13 +59,13 @@
       "properties": {
         "state": {
           "type": "string",
-          "enum": ["not_checked", "attested", "recomputed", "failed"],
-          "description": "not_checked is a legitimate and useful value: it says the record is a claim and has not presented itself as verified."
+          "enum": ["not_checked", "attested", "recomputed", "failed", "unresolvable"],
+          "description": "not_checked says nobody has acted on the record. The other four each record that a party did act: asserted the statement, recomputed it and it matched, recomputed it and it did not, or attempted to resolve it and could not. `failed` and `unresolvable` are different outcomes and neither substitutes for the other: a mismatch is not a record nobody could resolve."
         },
         "by": {
           "type": "string",
           "minLength": 3,
-          "description": "The independent party. REQUIRED when state is attested or recomputed, and it MUST NOT be the producer: naming the producer as its own attestor satisfies a schema and misstates a fact."
+          "description": "The party that acted. REQUIRED for every state except not_checked, and it MUST NOT be the producer: naming the producer as its own attestor satisfies a schema and misstates a fact."
         },
         "at": {
           "type": "string",
