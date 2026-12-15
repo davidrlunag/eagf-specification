@@ -261,6 +261,20 @@ confirm.
 **Source.** Reply to the `-04` announcement on the WIMSE list, 15 December. The
 reading is a reader's, not the authors'.
 
+**Related: AIMS §10.4 operation applicability (Songbo Bu, 3 December).** The
+standalone example for the receiving service keeps three cases distinct:
+`ESTABLISHED` (confirmation authenticated and identifying this order),
+`MISMATCH` (confirmation authenticated and identifying another order) and
+`INDETERMINATE` (the required confirmation cannot be obtained). It states that
+neither a mismatching nor an unavailable confirmation establishes, by itself,
+that the required upstream action did not occur, and that withholding the
+downstream action does not resolve the earlier payment outcome. It keeps the
+applicability result, the service's authorization decision and the observed
+downstream effect in separate records. That is the same boundary as REQ-4
+(evidence bound to the operation; unconfirmed rather than failed) and REQ-5
+(`not_established` distinct from a contradiction). It is informative and imposes
+no evidence format.
+
 ---
 
 ## What is not going into `-05`
@@ -306,13 +320,14 @@ set.
 | Source | Contribution |
 |---|---|
 | Brennan Zambo — AER-1, `draft-zambo-aer1-26` | E1, E2, E3, E4; the `unresolvable` state; the party rule; the corpus run |
-| Andrii Akhtanin — Radiolaria | D1 |
+| Andrii Akhtanin — Radiolaria | D1; wording of the AIMS §10.4 applicability table |
 | Kayode Oluwole Elekula — agentproto | D2; originator of *Hop-Scoped Governance Reference Binding* |
 | Chris D'Aloisio — HAIWC | the unresolved-dependency question; the cross-model fixture |
 | Tom Sato — `draft-sato-agent-accountability-refarch-03` | REQ-1 cumulative-bound rules; status-at-dispatch; Accountable Role withdrawal; cross-domain totals |
 | Christian Janbjer — OWASP ACS discussion #128 | D3; E5 |
 | Ise (Kumon Shuichi) — OWASP ACS discussion #128 | REQ-4 outcome, result delivery and evidence binding |
 | WIMSE list reviewer — `draft-ietf-wimse-aims-01` | the AIMS section 11 boundary: provenance of action and decision, not verification of the record |
+| Songbo Bu — `draft-ietf-wimse-aims-01` §10.4 example | operation applicability: ESTABLISHED / MISMATCH / INDETERMINATE |
 | Internal | X1 |
 
 Between them: one ran a conformance corpus against our schemas and reported
