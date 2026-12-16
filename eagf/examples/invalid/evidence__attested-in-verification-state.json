@@ -1,0 +1,13 @@
+{
+  "evidence_id": "f1e2d3c4-b5a6-4f7e-8d9c-0a1b2c3d4e5f",
+  "subject_agent": "spiffe://acme.example/agent/invoice-bot",
+  "kind": "third_party_record",
+  "assertion": "The payment settled to supplier account SUP-8831.",
+  "produced_by": "org:bank.example",
+  "verification": {
+    "state": "attested",
+    "by": "org:auditor",
+    "method": "asserted the settlement"
+  },
+  "recorded_at": "2026-11-26T08:00:00Z"
+}

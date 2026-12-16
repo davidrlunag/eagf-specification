@@ -1,0 +1,11 @@
+{
+  "evidence_id": "a7b8c9d0-e1f2-4a3b-8c4d-5e6f7a8b9c0d",
+  "subject_agent": "spiffe://acme.example/agent/invoice-bot",
+  "kind": "platform_record",
+  "assertion": "Invoice INV-4471 was approved by an identified supervisor.",
+  "produced_by": "system:ap-workflow",
+  "attestation": {
+    "by": "org:independent-reviewer"
+  },
+  "recorded_at": "2026-11-26T09:22:00Z"
+}

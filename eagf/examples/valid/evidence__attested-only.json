@@ -1,0 +1,21 @@
+{
+  "evidence_id": "0e1f2a3b-4c5d-4e6f-8a70-91b2c3d4e5f6",
+  "subject_agent": "spiffe://acme.example/agent/invoice-bot",
+  "kind": "platform_record",
+  "assertion": "Invoice INV-4471 was approved by an identified supervisor.",
+  "produced_by": "system:ap-workflow",
+  "attestation": {
+    "by": "org:independent-reviewer",
+    "at": "2026-11-28T09:15:00Z",
+    "method": "reviewed the approval record and asserted that the approval occurred"
+  },
+  "verification": {
+    "state": "not_checked"
+  },
+  "value": {
+    "approved_by": "person:employee-4711",
+    "approval_ref": "APR-2026-1148"
+  },
+  "recorded_at": "2026-11-26T09:22:00Z",
+  "reasoning": "The reviewer asserts the statement is true. Nobody has recomputed the record, so the verification state is not_checked. An attested-only record is not a verified record."
+}

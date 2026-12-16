@@ -8,6 +8,7 @@ This package is the machine-readable companion to
 * ``validation``  schema resolution and checking;
 * ``records``     builders that refuse to record what is not known;
 * ``assessment``  the Reliance Claim, which is what replaces a trust score;
+* ``checker``     re-runs a stored verification state against its commitment;
 * ``selftest``    the conformance suite, runnable without third-party packages.
 
 Quick start::
@@ -21,6 +22,6 @@ what it rests on, cannot distinguish authorized from unauthorized, and cannot
 be re-justified in a receiving context.
 """
 
-__version__ = "0.1.0"
+__version__ = "0.2.0"
 
-__all__ = ["assessment", "minischema", "records", "selftest", "validation"]
+__all__ = ["assessment", "checker", "minischema", "records", "selftest", "validation"]

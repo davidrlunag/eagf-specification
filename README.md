@@ -30,7 +30,7 @@ The [document catalog](governance/document-status.md) explains source status and
 
 The source includes an approved reference model landscape and approved portions of the Trust series. The foundation, relationship catalog, Agent Core, and Assessment materials in this edition draw on drafts. The reading notes are informative and preserve source IDs and status. Wire representations, cross-system interoperability, evidence sufficiency thresholds, and reliable revocation timing remain research questions in this edition. See the [open research questions](research/open-questions.md).
 
-The [IETF Datatracker](https://datatracker.ietf.org/doc/draft-luna-eagf-agent-delegation-semantics/) records *Semantic Governance Requirements for AI Agent Delegation and Handoff* as an individual Internet-Draft. Revision 03 is the work-in-progress reference used here. Its presence in the Datatracker conveys no IETF endorsement or standards status. The repository presents EAGF research and makes no certification or legal compliance claims.
+The [IETF Datatracker](https://datatracker.ietf.org/doc/draft-luna-eagf-agent-delegation-semantics/) records *Semantic Governance Requirements for AI Agent Delegation and Handoff* as an individual Internet-Draft. Revision 04 is the latest published version; the schemas and examples here track the working revision preparing its successor. Its presence in the Datatracker conveys no IETF endorsement or standards status. The repository presents EAGF research and makes no certification or legal compliance claims.
 
 
 ## Conformance artefacts

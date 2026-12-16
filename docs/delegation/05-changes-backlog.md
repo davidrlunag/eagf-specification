@@ -8,9 +8,16 @@ The purpose of this file is that a change documented only in a mail thread is a
 change that will be lost. `-05`'s "Changes since -04" appendix should be
 generated from this list, not reconstructed from memory.
 
-**Freeze note:** the conformance package stays at `514b560` and the carrier
-pickup fixture at `ffa42d8` until `-05` posts, so that external notes and
-comparisons describe a model that existed rather than one in motion.
+**Freeze note:** external notes cite the conformance package at `514b560` and the
+carrier pickup fixture at `ffa42d8`.  Those commits are unchanged.  The `-05`
+conformance changes are being prepared on `main`.
+
+**Status (2026-12-16):** `draft-luna-eagf-agent-delegation-semantics-05.md`
+implements the decided changes below.  E6 (separate verification statement) and
+the unresolved-dependency question are not taken into this revision.  The package
+implements E1–E3, separate attestation, anchoring and the defeasibility vector;
+D1–D3, the cumulative-bound verifier and the result-delivery clauses are
+specified in the draft but not yet modelled in the five record schemas.
 
 ---
 
@@ -387,6 +394,12 @@ evidence. Do not treat it as defining record semantics or requirements.
   working group artifact. Referencing does not transfer authorship, and placement
   is a separate question from origin.
 - No widened scope on agents outside delegation and handoff.
+- No separate verification statement format (E6).  The defeasibility property is
+  stated; the statement format remains a profile matter and a candidate for a
+  later revision.
+- No record type for a suspected-but-unasserted dependency.  The open question
+  from Chris D'Aloisio remains open; a suspicion without an asserter is close to
+  the collapse HV-18 forbids.
 
 ---
 

@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://alygn.us/schemas/recommendation.json",
   "title": "Recommendation",
-  "description": "An agent output that proposes a course of action. It is NOT an organizational Decision. Source: HV-08 and HV-18 of draft-luna-eagf-agent-delegation-semantics-03, and ECA-CONF-DEC-001.",
+  "description": "An agent output that proposes a course of action. It is NOT an organizational Decision. Source: HV-08 and HV-18 of draft-luna-eagf-agent-delegation-semantics-05, and ECA-CONF-DEC-001.",
   "$comment": "This schema deliberately has no `adopted_by`, no `adoption_rule` and no `outcome` field. The absence is the guarantee: a Recommendation cannot be committed as a Decision because it has nowhere to record adoption. If a producer needs those fields it must emit a decision.json record, which requires an authorized adopter and an adoption rule.",
   "type": "object",
   "required": ["recommendation_id", "agent_id", "proposed_action", "created_at"],
@@ -43,8 +43,8 @@
           "evidence_kind": { "$ref": "https://alygn.us/schemas/common.json#/$defs/provenance" },
           "verification_state": {
             "type": "string",
-            "enum": ["not_checked", "attested", "recomputed", "failed"],
-            "description": "Restated from the evidence record so a reader can judge the basis without dereferencing. It must agree with the record, which wins on disagreement."
+            "enum": ["not_checked", "recomputed", "failed", "unresolvable"],
+            "description": "Restated from the evidence record so a reader can judge the basis without dereferencing. A verification state is about the record, not about the assertion. It must agree with the record, which wins on disagreement."
           },
           "role": { "type": "string", "enum": ["supports", "challenges"] }
         },

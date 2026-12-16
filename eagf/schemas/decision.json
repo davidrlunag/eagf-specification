@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://alygn.us/schemas/decision.json",
   "title": "Decision",
-  "description": "An organizational commitment adopted by an authorized Subject under an adoption rule. Not a Recommendation, and not an Action. Requirement source: REQ-2 and REQ-6 of draft-luna-eagf-agent-delegation-semantics-03, HV-08, HV-09, HV-18, HV-19.",
+  "description": "An organizational commitment adopted by an authorized Subject under an adoption rule. Not a Recommendation, and not an Action. Requirement source: REQ-2 and REQ-6 of draft-luna-eagf-agent-delegation-semantics-05, HV-08, HV-09, HV-18, HV-19.",
   "$comment": "REQ-2 requires that a Decision record keep three facts DISTINCT and that they MUST NOT be inferred from one another: on whose account the Action is taken (`account`), what was observed or presented to the approver (`presented_to_approver`), and who approved (`adopted_by`). Merging any two of these is the collapse the framework exists to prevent.",
   "type": "object",
   "required": [
@@ -121,7 +121,7 @@
         "required": ["evidence_id", "evidence_kind"],
         "properties": {
           "evidence_id": { "type": "string", "format": "uuid" },
-          "evidence_kind": { "$ref": "https://alygn.us/schemas/common.json#/$defs/evidence_kind" }
+          "evidence_kind": { "$ref": "https://alygn.us/schemas/common.json#/$defs/provenance" }
         },
         "additionalProperties": false
       }

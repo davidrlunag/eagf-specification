@@ -48,24 +48,24 @@
 
     "provenance": {
       "type": "string",
-      "description": "Who produced the record. Provenance only: it says nothing about whether anyone has attested or recomputed it. Provenance and verification are separate axes because attesting an assertion and recomputing a record are different acts, and a third-party record that nobody has attested and nobody has recomputed needs somewhere to live that does not look like a platform reporting on its own work. REQ-5 requires that Evidence distinguish at least the agent's own report from platform and externally verifiable evidence; HV-20 / ECA-CONF-EVD-004 forbid treating a self-report as proof of Action.",
+      "description": "Who produced the record. Provenance only: it says nothing about whether anyone has verified the record or attested the assertion. Provenance, verification and attestation are separate axes because producing a record, checking it and asserting that its statement is true are different acts. REQ-5 requires that Evidence distinguish at least the agent's own report from a platform record and a third-party record; HV-20 / ECA-CONF-EVD-004 forbid treating a self-report as proof of Action.",
       "enum": ["self_report", "platform_record", "third_party_record"]
     },
 
     "verification": {
       "type": "object",
-      "description": "What an independent party has done with this record, as distinct from who produced it. 'attested' means a party asserted the statement is true; 'recomputed' means a party independently recomputed the record and it matched. Neither is implied by provenance, and one does not imply the other.",
+      "description": "What an independent party has done with this record. This is a statement about the record, not about whether the assertion the record carries is true. 'recomputed' means a party recomputed the record against the commitment fixed when the work ran and it matched; 'failed' means it did not; 'unresolvable' means resolution was attempted and could not be completed. Attestation is not a value here: it is a party's assertion that the statement is true, recorded separately.",
       "required": ["state"],
       "properties": {
         "state": {
           "type": "string",
-          "enum": ["not_checked", "attested", "recomputed", "failed", "unresolvable"],
-          "description": "not_checked says nobody has acted on the record. The other four each record that a party did act: asserted the statement, recomputed it and it matched, recomputed it and it did not, or attempted to resolve it and could not. `failed` and `unresolvable` are different outcomes and neither substitutes for the other: a mismatch is not a record nobody could resolve."
+          "enum": ["not_checked", "recomputed", "failed", "unresolvable"],
+          "description": "not_checked says nobody has acted on the record. The other three each record that a party acted: recomputed it and it matched, recomputed it and it did not, or attempted to resolve it and could not. `failed` and `unresolvable` are different outcomes and neither substitutes for the other: a mismatch is not a record nobody could resolve."
         },
         "by": {
           "type": "string",
           "minLength": 3,
-          "description": "The party that acted. REQUIRED for every state except not_checked, and it MUST NOT be the producer: naming the producer as its own attestor satisfies a schema and misstates a fact."
+          "description": "The party that acted. REQUIRED for every state except not_checked, and it MUST NOT be the producer: naming the producer as its own checker satisfies a schema and misstates a fact."
         },
         "at": {
           "type": "string",
@@ -74,7 +74,49 @@
         "method": {
           "type": "string",
           "minLength": 3,
-          "description": "How the verification was performed."
+          "description": "How the verification was performed. Required for every state except not_checked so that a conforming checker can re-run it."
+        }
+      },
+      "additionalProperties": false
+    },
+
+    "attestation": {
+      "type": "object",
+      "description": "A party's assertion that a statement is true. It is not a verification state of the record; an attested-only record has verification state not_checked. Provenance, verification and attestation are separate facts.",
+      "required": ["by", "method"],
+      "properties": {
+        "by": {
+          "type": "string",
+          "minLength": 3,
+          "description": "The party asserting the statement is true."
+        },
+        "at": { "type": "string", "format": "date-time" },
+        "method": {
+          "type": "string",
+          "minLength": 3,
+          "description": "How the assertion was made."
+        }
+      },
+      "additionalProperties": false
+    },
+
+    "anchoring": {
+      "type": "object",
+      "description": "Where the record is held or logged, who controls that place, and whether the operator can rewrite it. Anchoring is distinct from provenance and verification; an anchored record can still be wrong.",
+      "required": ["custodian", "operator_can_rewrite"],
+      "properties": {
+        "custodian": {
+          "type": "string",
+          "minLength": 3,
+          "description": "The party that controls the place where the record is held or logged."
+        },
+        "location": {
+          "type": "string",
+          "description": "Log, store or registry that holds the record."
+        },
+        "operator_can_rewrite": {
+          "type": "boolean",
+          "description": "Whether the operator of the record can alter it in place."
         }
       },
       "additionalProperties": false
@@ -196,7 +238,10 @@
       "type": "object",
       "description": "REQ-8: Historical Integrity requires an append-only, content-bound record that a third party can verify. A token chain's hop linkage MAY support other requirements but MUST NOT by itself be treated as satisfying REQ-8.",
       "properties": {
-        "record_digest": { "$ref": "https://alygn.us/schemas/common.json#/$defs/content_ref" },
+        "record_digest": {
+          "$ref": "https://alygn.us/schemas/common.json#/$defs/content_ref",
+          "description": "Content-bound digest of the record without its verification, attestation and integrity members. A checker recomputes it from the record and reports failed where the stored commitment does not match."
+        },
         "prev_digest": { "$ref": "https://alygn.us/schemas/common.json#/$defs/content_ref" },
         "signature": {
           "type": "object",
@@ -217,6 +262,10 @@
             "witnessed_head": { "type": "string" }
           },
           "additionalProperties": false
+        },
+        "anchoring": {
+          "$ref": "#/$defs/anchoring",
+          "description": "Where the record is held or logged and whether the operator can rewrite it. A log receipt without this does not say who controls the log."
         }
       },
       "additionalProperties": false

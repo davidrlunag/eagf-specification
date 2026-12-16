@@ -3,7 +3,7 @@
   "$id": "https://alygn.us/schemas/evidence.json",
   "title": "Evidence",
   "description": "Material that supports or challenges a Claim. Supporting Evidence does NOT make a Claim true (ECA-CONF-SEM-002). Requirement source: REQ-5 and HV-20 of draft-luna-eagf-agent-delegation-semantics.",
-  "$comment": "Two axes, deliberately. `kind` is provenance: who produced the record. `verification` is what an independent party has done with it. An earlier revision collapsed them into one enum with a value called externally_verifiable, which forced a choice between failing conformance and naming the producer as its own attestor. A record produced by an independent observer, attested by nobody and recomputed by nobody, had no representation at all.",
+  "$comment": "Three axes, deliberately. `kind` is provenance: who produced the record. `verification` is what an independent party has done with the record, and is about the record rather than the assertion. `attestation` is a party's assertion that the statement is true; it is not a verification state. An earlier revision collapsed provenance and verification into one enum with a value called externally_verifiable, which forced a choice between failing conformance and naming the producer as its own attestor. A later revision still carried attestation in the verification enum and forbade a verification state on a self-report; both were wrong about the boundary.",
   "type": "object",
   "required": ["evidence_id", "subject_agent", "kind", "assertion", "produced_by", "recorded_at"],
   "properties": {
@@ -37,7 +37,12 @@
 
     "verification": {
       "$ref": "https://alygn.us/schemas/common.json#/$defs/verification",
-      "description": "What an independent party has done with this record. Omit it when nobody has done anything, or state not_checked explicitly; both mean the same thing and neither implies the record is verified."
+      "description": "What an independent party has done with this record. It is about the record, not about whether the assertion is true. Omit it when nobody has done anything, or state not_checked explicitly; both mean the same thing. A state of recomputed means the record matched its commitment; it does not mean the assertion is true."
+    },
+
+    "attestation": {
+      "$ref": "https://alygn.us/schemas/common.json#/$defs/attestation",
+      "description": "A party's assertion that the statement is true. Recorded separately from verification; an attested-only record has verification state not_checked and MUST NOT be read as a verified record."
     },
 
     "source_system": {
@@ -102,40 +107,21 @@
 
   "allOf": [
     {
-      "description": "A self-report is the producing agent's own statement. No independent party can have attested or recomputed it as a separate act, and permitting that is the exact collapse HV-20 forbids. not_checked remains allowed.",
-      "if": {
-        "required": ["kind"],
-        "properties": { "kind": { "const": "self_report" } }
-      },
-      "then": {
-        "properties": {
-          "verification": {
-            "not": {
-              "required": ["state"],
-              "properties": {
-                "state": { "enum": ["attested", "recomputed", "failed", "unresolvable"] }
-              }
-            }
-          }
-        }
-      }
-    },
-    {
-      "description": "Every state other than not_checked records that a party acted, so that party must be named. A record that says it was recomputed, or failed to resolve, without saying by whom is not verifiable.",
+      "description": "Every state other than not_checked records that a party acted, so that party and the method must be named. A record that says it was recomputed, or failed to resolve, without saying by whom and how is not verifiable and cannot be re-run by a conforming checker.",
       "if": {
         "required": ["verification"],
         "properties": {
           "verification": {
             "required": ["state"],
             "properties": {
-              "state": { "enum": ["attested", "recomputed", "failed", "unresolvable"] }
+              "state": { "enum": ["recomputed", "failed", "unresolvable"] }
             }
           }
         }
       },
       "then": {
         "properties": {
-          "verification": { "required": ["by"] }
+          "verification": { "required": ["by", "method"] }
         }
       }
     }

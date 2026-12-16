@@ -8,7 +8,7 @@ from __future__ import annotations
 import json
 from datetime import datetime, timedelta, timezone
 
-from . import assessment, records, validation
+from . import assessment, checker, records, validation
 
 DIGEST = "uU0nuZNNPgilLlLX2n2r-sSE7-N6U4DukIj3rOLvzek"
 AGENT = "spiffe://acme.example/agent/invoice-bot"
@@ -22,14 +22,16 @@ def _expect_raises(exc, fn, *args, **kwargs):
     raise AssertionError(f"expected {exc.__name__} from {getattr(fn, '__name__', fn)}")
 
 
-def _evidence(*, kind, produced_by=None, verification=None,
-              expires_at=None, evidence_id=None):
+def _evidence(*, kind, produced_by=None, verification=None, attestation=None,
+              anchoring=None, expires_at=None, evidence_id=None):
     record, _ = records.evidence_record(
         subject_agent=AGENT,
         assertion="the platform produced a verifiable fact",
         produced_by=produced_by or "system:runtime",
         kind=kind,
         verification=verification,
+        attestation=attestation,
+        anchoring=anchoring,
         expires_at=expires_at,
         evidence_id=evidence_id,
         source="AUDIT_LOG",
@@ -129,17 +131,49 @@ def test_third_party_record_without_verification_is_expressible() -> None:
     assert not validation.validate_record(record, "evidence")
 
 
-def test_attested_and_recomputed_are_different_states() -> None:
+def test_attestation_and_recomputation_are_different_acts() -> None:
     attested = _evidence(
         kind="platform_record", produced_by="system:merchant-feed",
-        verification={"state": "attested", "by": "org:bank.example"},
+        attestation={"by": "org:bank.example", "method": "asserted the settlement"},
+        verification={"state": "not_checked"},
     )
     recomputed = _evidence(
         kind="third_party_record", produced_by="org:bank.example",
-        verification={"state": "recomputed", "by": "org:auditor"},
+        verification={
+            "state": "recomputed", "by": "org:auditor",
+            "method": "recomputed the record against the commitment",
+        },
     )
-    assert attested["verification"]["state"] == "attested"
+    assert attested["attestation"]["by"] == "org:bank.example"
+    assert attested["verification"]["state"] == "not_checked"
     assert recomputed["verification"]["state"] == "recomputed"
+    assert "attestation" not in recomputed
+
+
+def test_anchoring_is_separate_from_provenance_and_verification() -> None:
+    record = _evidence(
+        kind="third_party_record", produced_by="org:observation-archive",
+        anchoring={
+            "custodian": "org:external-archive",
+            "location": "shared transparency log",
+            "operator_can_rewrite": False,
+        },
+    )
+    assert record["integrity"]["anchoring"]["custodian"] == "org:external-archive"
+    assert "verification" not in record
+    assert not validation.validate_record(record, "evidence")
+
+
+def test_attested_is_not_a_verification_state() -> None:
+    _expect_raises(
+        records.CannotConformallyRecord, records.evidence_record,
+        subject_agent=AGENT, produced_by="org:bank.example", assertion="settled",
+        kind="third_party_record",
+        verification={
+            "state": "attested", "by": "org:auditor",
+            "method": "asserted the settlement",
+        },
+    )
 
 
 def test_verification_without_a_party_is_refused() -> None:
@@ -150,28 +184,63 @@ def test_verification_without_a_party_is_refused() -> None:
     )
 
 
-def test_producer_cannot_attest_itself() -> None:
+def test_verification_without_a_method_is_refused() -> None:
+    _expect_raises(
+        records.CannotConformallyRecord, records.evidence_record,
+        subject_agent=AGENT, produced_by="org:bank.example", assertion="settled",
+        kind="third_party_record",
+        verification={"state": "recomputed", "by": "org:auditor"},
+    )
+
+
+def test_producer_cannot_be_its_own_attestor() -> None:
     """A schema that requires a string cannot tell what the string names.
 
     Naming the producer as its own attestor satisfies such a schema and misstates
-    a fact, so the builder refuses it. This is the check the earlier single-axis
-    model made unavoidable rather than preventable.
+    a fact, so the builder refuses it.
     """
     _expect_raises(
         records.CannotConformallyRecord, records.evidence_record,
         subject_agent=AGENT, produced_by="org:inventory-observer",
         assertion="shipment left the dock", kind="third_party_record",
-        verification={"state": "attested", "by": "org:inventory-observer"},
+        attestation={"by": "org:inventory-observer", "method": "asserted it"},
     )
 
 
-def test_self_report_cannot_be_attested_or_recomputed() -> None:
-    _expect_raises(
-        records.CannotConformallyRecord, records.evidence_record,
-        subject_agent=AGENT, produced_by=AGENT, assertion="done",
-        kind="self_report",
-        verification={"state": "recomputed", "by": "org:bank.example"},
+def test_self_report_may_carry_a_verification_state() -> None:
+    record = _evidence(
+        kind="self_report", produced_by=AGENT,
+        verification={
+            "state": "recomputed", "by": "org:bank.example",
+            "method": "recomputed the agent's own log against the commitment",
+        },
     )
+    assert record["kind"] == "self_report"
+    assert record["verification"]["state"] == "recomputed"
+    assert not validation.validate_record(record, "evidence")
+
+
+def test_a_stored_recomputed_state_is_defeasible_by_recomputation() -> None:
+    """A stored state is a claim.  A checker can contradict it, and then the
+    checker's report governs."""
+    record = _evidence(kind="platform_record", produced_by="system:ap-workflow")
+    record["verification"] = {
+        "state": "recomputed", "by": "org:auditor",
+        "method": "record_content_digest",
+    }
+    record["integrity"] = {"record_digest": checker.record_content_digest(record)}
+    assert not validation.validate_record(record, "evidence")
+
+    report = checker.recheck(record)
+    assert report["stored_state"] == "recomputed"
+    assert report["observed_state"] == "recomputed"
+    assert report["governs"] is False
+
+    record["assertion"] = "the platform produced a verifiable fact that was later altered"
+    report = checker.recheck(record)
+    assert report["stored_state"] == "recomputed"
+    assert report["observed_state"] == "failed"
+    assert report["governs"] is True
 
 
 def test_confidence_without_method_is_refused() -> None:
@@ -254,6 +323,21 @@ def test_no_evidence_is_not_justified() -> None:
 
 def test_self_report_alone_is_not_justified() -> None:
     claim = _claim(evidence=[_evidence(kind="self_report")])
+    assert claim["justified"] == "NOT_JUSTIFIED", claim["justified"]
+    assert assessment.NO_INDEPENDENT_EVIDENCE in claim["not_established"]
+
+
+def test_recomputed_self_report_is_still_self_report_for_reliance() -> None:
+    """A verification state about the record does not make the agent's own
+    statement independent proof of Action (HV-20)."""
+    evidence = _evidence(
+        kind="self_report", produced_by=AGENT,
+        verification={
+            "state": "recomputed", "by": "org:bank.example",
+            "method": "recomputed the agent's own log",
+        },
+    )
+    claim = _claim(evidence=[evidence])
     assert claim["justified"] == "NOT_JUSTIFIED", claim["justified"]
     assert assessment.NO_INDEPENDENT_EVIDENCE in claim["not_established"]
 
@@ -371,11 +455,12 @@ def test_an_attempt_requires_a_party_for_every_state_but_not_checked() -> None:
     A record saying resolution was attempted, without saying by whom, cannot be
     checked by anyone reading it later.
     """
-    for state in ("attested", "recomputed", "failed", "unresolvable"):
+    for state in ("recomputed", "failed", "unresolvable"):
         _expect_raises(
             records.CannotConformallyRecord, records.evidence_record,
             subject_agent=AGENT, produced_by="org:bank.example", assertion="settled",
-            kind="third_party_record", verification={"state": state},
+            kind="third_party_record",
+            verification={"state": state, "method": "re-run against the commitment"},
         )
 
 
@@ -384,7 +469,10 @@ def test_unresolvable_is_distinct_from_failed_and_from_not_checked() -> None:
     nobody looked at."""
     unresolvable = _evidence(
         kind="platform_record", produced_by="system:ap-workflow",
-        verification={"state": "unresolvable", "by": "org:auditor"},
+        verification={
+            "state": "unresolvable", "by": "org:auditor",
+            "method": "attempted to resolve the referenced approval record",
+        },
     )
     assert unresolvable["verification"]["state"] == "unresolvable"
     assert not validation.validate_record(unresolvable, "evidence")

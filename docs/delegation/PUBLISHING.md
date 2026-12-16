@@ -1,9 +1,9 @@
-# Publicar la `-04`
+# Publicar la `-05`
 
 El fichero que se publica es este:
 
 ```
-docs/delegation/draft-luna-eagf-agent-delegation-semantics-04.md
+docs/delegation/draft-luna-eagf-agent-delegation-semantics-05.md
 ```
 
 Es fuente **kramdown-rfc**. No se envía al datatracker directamente: se convierte
@@ -23,20 +23,22 @@ Si falla, lo más probable es una de estas tres cosas:
 
 | Síntoma | Causa | Arreglo |
 |---|---|---|
-| Error en las referencias `EAGF-SPEC` / `EAGF-IMPL` | Están declaradas a mano en el front matter | Es el único bloque manual; ajusta la indentación de las seis líneas |
+| Error en las referencias `EAGF-SPEC` / `EAGF-IMPL` / `DOYLE-SPARE-2026` / `HAIWC-2026` | Están declaradas a mano en el front matter | Es el único bloque manual; ajusta la indentación de las líneas |
 | Referencia `I-D.*` no encontrada | Author Tools no pudo resolverla en el datatracker | Añade la entrada completa bajo `informative:` |
 | Aviso sobre `area` | Es opcional en un envío individual | Bórralo |
+
+---
 
 ## 2. Revisar a mano — tres cosas que ninguna herramienta comprueba
 
 1. **REQ-8 apunta a «Status at Time of Use»**, no a un número de sección. Debe
    aparecer como referencia cruzada resuelta, no como «Section 8».
-2. **Los identificadores `ECA-CONF-*` del Apéndice A existen** en WO-013. Las
-   dos filas nuevas (`REQ-1 Authority is not a permission list` y
-   `No aggregate reliance score`) reutilizan reglas existentes. Si alguna no
-   cubre la cláusula, **quita la fila** y anótalo; no inventes un identificador.
-3. **La fecha del documento coincide con el día del envío.** Hoy dice
-   `2026-11-27`.
+2. **Los identificadores `ECA-CONF-*` del Apéndice A existen** en WO-013. No
+   inventes un identificador; si una fila no cubre la cláusula, quítala y anótalo.
+3. **La fecha del documento coincide con el día del envío.** Ahora dice
+   `2026-12-16`.
+
+---
 
 ## 3. Enviar
 
@@ -45,7 +47,7 @@ Si falla, lo más probable es una de estas tres cosas:
 | Campo | Valor |
 |---|---|
 | Document name | `draft-luna-eagf-agent-delegation-semantics` |
-| Revision | `04` |
+| Revision | `05` |
 | Format | el `.txt` renderizado |
 | Intended status | **Informational** |
 | Working group | **ninguno** — déjalo vacío |
@@ -54,40 +56,56 @@ Si falla, lo más probable es una de estas tres cosas:
 Si marcas un WG por error, el borrador entra en el flujo de ese grupo en lugar
 del de envío individual. Sin WG.
 
+---
+
 ## 4. Después
 
 - El anuncio en `i-d-announce` es automático. No hay que mandar nada.
-- La `-03` deja de ser la revisión activa; el datatracker muestra la `-04`.
-- **Entonces sí**: el correo a WIMSE, con el enlace nuevo.
+- La `-04` deja de ser la revisión activa; el datatracker muestra la `-05`.
+- Avisar a Tom Sato para que `[EAGF]` pase de `-04` a `-05`; a Chris D'Aloisio y
+  Chris Davenport por la comparación con HAIWC; a la lista WIMSE por la respuesta
+  de AIMS §11; y a Maureen Doyle-Spare si la cita entra en Related Work.
+- El fixture de carrier pickup sigue congelado en `ffa42d8`; la comparación con
+  HAIWC se mantiene sobre ese commit.
+
+---
 
 ## Verificación hecha antes de entregarte esto
 
 ```
-782 lineas
-29 anclas, sin duplicados
-8 referencias cruzadas, todas resuelven
-22 borradores del IETF citados = 22 declarados en el front matter
+1033 lineas
+31 anclas, sin duplicados
+15 referencias cruzadas, todas resuelven
+26 borradores del IETF citados = 26 declarados en el front matter
 front matter: docname, title, category, ipr, date, author,
               normative, informative  -> todos presentes
 ```
 
-Y el paquete de conformidad que el §7 cita está publicado y corre:
+Y el paquete de conformidad que cita está actualizado y corre:
 
 ```
 python -m eagf.validate_cli --selftest
-29 check(s), 0 failed   |   11 ejemplos   |   schema hygiene 0
+39 check(s), 0 failed   |   18 ejemplos   |   schema hygiene 0
 ```
 
-## Lo que cambió desde la `-03`
+## Lo que cambió desde la `-04`
 
-- Sección 7 nueva: **Implementation Experience**, con los tres huecos que
-  encontró la implementación y los tres patrones que permiten *parecer*
-  conforme sin serlo.
-- **REQ-1**: la Autoridad es un constructo organizacional y no se satisface con
-  una lista de operaciones permitidas.
-- **§4**: invariante nuevo contra los scores agregados de confianza.
-- **Related Work**: `draft-agentproto-context-management-architecture` y
-  `draft-srivastava-agentproto-handoff-context`, con el párrafo que sitúa a
-  EAGF respecto a ellos.
-- Renumeración a 8/9/10/11 y la referencia de REQ-8 convertida en cruzada.
-- `[EAGF-IMPL]` citado y resolviendo.
+- REQ-1: reglas de cumulative bound (Attempts, derivación por verificador,
+  reemisión automática, subagentes), status at dispatch, retirada del
+  accountable role, totales entre dominios.
+- REQ-2: la binding alcanza el material consumido; perfil de adopción humana;
+  firma del decisor sobre la petición o `action_digest` para acciones
+  consecuentes.
+- REQ-4: Outcome confirmado es distinto de la entrega del resultado; ausencia de
+  entrega no es fallo ni permiso de retry; evidencia ligada a la operación;
+  timeout antes de dispatch no es «not dispatched».
+- REQ-5: evidence kind es solo procedencia; el estado de verificación es un eje
+  sobre el registro; `attested` sale de la enum y pasa a `attestation`; un
+  self-report puede llevar estado de verificación; estado almacenado deferable;
+  anchoring explícito.
+- Terminology: Attempt, Originating Grant, Accountable Role, Verification State,
+  Attestation, Anchoring.
+- Implementation Experience: el corpus independiente, la corrección de la
+  lectura de -04 sobre self-report + attestation, y el vector de defeasibility.
+- Related Work: AIMS §11, Sato, Wright, Janbjer, Doyle-Spare y HAIWC.
+- Corrección del boilerplate BCP 14 para que las dos citas se rendericen.

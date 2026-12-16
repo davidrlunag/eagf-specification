@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://alygn.us/schemas/agent-profile.json",
   "title": "Agent Profile",
-  "description": "The governed representation of an agent as an organizational subject. Requirement source: REQ-1 (bounded Authority) and REQ-6 (accountable owner) of draft-luna-eagf-agent-delegation-semantics-03, plus RM-003C (Authority is not infrastructure permission) and RM-007 (lifecycle).",
+  "description": "The governed representation of an agent as an organizational subject. Requirement source: REQ-1 (bounded Authority) and REQ-6 (accountable owner) of draft-luna-eagf-agent-delegation-semantics-05, plus RM-003C (Authority is not infrastructure permission) and RM-007 (lifecycle).",
   "type": "object",
   "required": ["agent_id", "accountable_owner", "purpose", "lifecycle_state", "authority_grants"],
   "properties": {

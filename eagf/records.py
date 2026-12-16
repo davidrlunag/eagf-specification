@@ -26,10 +26,10 @@ ALLOWED_ID_PREFIXES = ("spiffe://", "did:", "urn:", "https://")
 
 OWNER_KINDS = ("person", "role", "organizational_unit")
 PROVENANCE_KINDS = ("self_report", "platform_record", "third_party_record")
-VERIFICATION_STATES = ("not_checked", "attested", "recomputed", "failed", "unresolvable")
-#: States that record a party having acted, and therefore require that party to
-#: be named. Only not_checked does not.
-VERIFIED_STATES = ("attested", "recomputed", "failed", "unresolvable")
+VERIFICATION_STATES = ("not_checked", "recomputed", "failed", "unresolvable")
+#: States that record a party having acted, and therefore require that party and
+#: a method to be named. Only not_checked does not.
+VERIFIED_STATES = ("recomputed", "failed", "unresolvable")
 
 #: Legacy `AgentStatus` -> EAGF lifecycle_state (RM-007).
 LEGACY_LIFECYCLE = {
@@ -41,8 +41,8 @@ LEGACY_LIFECYCLE = {
 }
 
 #: Legacy `Evidence.source` -> provenance. Provenance only: whether anyone
-#: attested or recomputed the record is a separate question, carried in
-#: `verification`.
+#: recomputed the record is a separate question, carried in `verification`;
+#: attestation of the assertion is a further separate fact.
 LEGACY_SOURCE_TO_PROVENANCE = {
     "REGISTRY": "platform_record",
     "AUDIT_LOG": "platform_record",
@@ -295,7 +295,7 @@ def infer_provenance(*, source: str | None, produced_by: str,
     """Infer provenance, returning the record's own uncertainty as notes.
 
     Verification is deliberately *not* inferred. Whether an independent party
-    attested the assertion or recomputed the record is a fact the caller either
+    recomputed the record, or attested the assertion, is a fact the caller either
     has or does not have; guessing it is how a schema ends up paying for
     conformance with a false statement.
     """
@@ -311,8 +311,8 @@ def infer_provenance(*, source: str | None, produced_by: str,
     if candidate == "third_party_record":
         notes.append(
             "source was EXTERNAL; recorded as third_party_record. Independence is "
-            "stated; whether anyone attested or recomputed it is a different fact "
-            "and belongs in `verification`"
+            "stated; whether anyone recomputed it is a different fact and belongs "
+            "in `verification`; attestation is a further separate fact"
         )
         return "third_party_record", notes
 
@@ -323,6 +323,8 @@ def evidence_record(*, subject_agent: str, assertion: str, produced_by: str,
                     source: str | None = None, kind: str | None = None,
                     value: dict[str, Any] | None = None,
                     verification: dict[str, Any] | None = None,
+                    attestation: dict[str, Any] | None = None,
+                    anchoring: dict[str, Any] | None = None,
                     confidence: dict[str, Any] | None = None,
                     observed_at: Any = None, recorded_at: Any = None,
                     recorded_by: str | None = None, expires_at: Any = None,
@@ -356,21 +358,29 @@ def evidence_record(*, subject_agent: str, assertion: str, produced_by: str,
         if not by:
             raise CannotConformallyRecord(
                 "verification.by",
-                "a record cannot claim to have been attested or recomputed without "
-                "naming the independent party that did it",
+                "a record cannot claim to have been recomputed or found "
+                "unresolvable without naming the independent party that did it",
             )
         if by == produced_by:
             raise CannotConformallyRecord(
                 "verification.by",
-                "the producer cannot be its own attestor: producing a record and "
-                "attesting or recomputing it are different acts, and naming the "
-                "producer here satisfies a schema while misstating a fact",
+                "the producer cannot be its own checker: producing a record and "
+                "recomputing it are different acts, and naming the producer here "
+                "satisfies a schema while misstating a fact",
             )
-        if kind == "self_report":
+        if not (verification or {}).get("method"):
             raise CannotConformallyRecord(
-                "verification.state",
-                "a self-report cannot be attested or recomputed by an independent "
-                "party at production time: that is the exact collapse HV-20 forbids",
+                "verification.method",
+                "a verification state must name the method so that a conforming "
+                "checker can re-run it; without a method the state is a claim "
+                "nobody can check",
+            )
+    if attestation is not None:
+        if attestation.get("by") and attestation["by"] == produced_by:
+            raise CannotConformallyRecord(
+                "attestation.by",
+                "the producer cannot be its own attestor: a party asserting that a "
+                "statement is true is a different act from producing the record",
             )
 
     record: dict[str, Any] = {
@@ -385,6 +395,10 @@ def evidence_record(*, subject_agent: str, assertion: str, produced_by: str,
         record["source_system"] = source
     if verification:
         record["verification"] = verification
+    if attestation:
+        record["attestation"] = attestation
+    if anchoring:
+        record["integrity"] = {"anchoring": anchoring}
     if value:
         record["value"] = value
     if confidence:
