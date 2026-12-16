@@ -36,7 +36,8 @@ Si falla, lo más probable es una de estas tres cosas:
 2. **Los identificadores `ECA-CONF-*` del Apéndice A existen** en WO-013. No
    inventes un identificador; si una fila no cubre la cláusula, quítala y anótalo.
 3. **La fecha del documento coincide con el día del envío.** Ahora dice
-   `2026-12-16`.
+   `2026-12-16`, y el front matter declara `submissiontype: independent`
+   (sin esto el validador avisa de que falta el stream).
 
 ---
 
@@ -73,11 +74,12 @@ del de envío individual. Sin WG.
 ## Verificación hecha antes de entregarte esto
 
 ```
-1033 lineas
+1035 lineas
 31 anclas, sin duplicados
-15 referencias cruzadas, todas resuelven
+15 referencias cruzadas internas, todas resuelven
+2 referencias directas RFC (RFC2119, RFC8174)
 26 borradores del IETF citados = 26 declarados en el front matter
-front matter: docname, title, category, ipr, date, author,
+front matter: docname, title, category, submissiontype, ipr, date, author,
               normative, informative  -> todos presentes
 ```
 

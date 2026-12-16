@@ -3,6 +3,7 @@ docname: draft-luna-eagf-agent-delegation-semantics-05
 title: "Semantic Governance Requirements for AI Agent Delegation and Handoff"
 abbrev: EAGF Delegation Semantics
 category: info
+submissiontype: independent
 ipr: trust200902
 area: "Security"
 keyword:
@@ -229,8 +230,8 @@ with an explicit external-validation program.
 
 The key words "MUST", "MUST NOT", "REQUIRED", "SHALL", "SHALL NOT", "SHOULD",
 "SHOULD NOT", "RECOMMENDED", "NOT RECOMMENDED", "MAY", and "OPTIONAL" in this
-document are to be interpreted as described in BCP 14 [RFC2119] and [RFC8174]
-when, and only when, they appear in all capitals, as shown here.
+document are to be interpreted as described in BCP 14 {{RFC2119}}
+{{RFC8174}} when, and only when, they appear in all capitals, as shown here.
 
 # Terminology {#terminology}
 
@@ -959,7 +960,8 @@ This section is to be removed before publishing as an RFC.
   [I-D.sato-agent-accountability-refarch], [I-D.wright-verdict-record],
   [I-D.janbjer-div], [I-D.janbjer-dewp], [DOYLE-SPARE-2026] and [HAIWC-2026].
 
-* Section 2: the BCP 14 boilerplate is corrected so that both citations render.
+* Front matter: `submissiontype: independent` is set.  Section 2: the BCP 14
+  boilerplate is corrected so that both citations render.
 
 # Changes since -03 {#changes03}
 
