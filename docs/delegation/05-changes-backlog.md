@@ -277,6 +277,54 @@ no evidence format.
 
 ---
 
+## Related-work request — reasoning-layer governance  · Maureen Doyle-Spare
+
+**Request (15 December).** Add her earlier publications to the related-work
+section of the next revision: `Agentic Workflow Drift and Agentic Workflow
+Subversion` (SSRN, 23 March 2026), `The Semantic Deviation Index` (SSRN, 8 April
+2026), and `Agentic AI Systems Governance: A Runtime Reference Architecture for
+the Reasoning Layer and the Semantic Control Plane` (Zenodo, 18 June 2026).
+
+**Assessment.** Adjacent surface, not a requirement. Her work governs whether
+the Operational Interpretation an agent resolves at runtime is authorized against
+an institutional Reasoning Baseline before execution. EAGF governs delegation and
+handoff of authority and the records that make it verifiable. The point of contact
+is the semantic gap between permissions and organizational authority and the
+pre-execution gate, not any one requirement of the draft.
+
+**Decision pending.** Read the Zenodo paper. If included, one bullet in Related
+Work citing the Zenodo paper, stating the boundary, and no change to a
+requirement. The SSRN papers are the failure taxonomy and the index; the Zenodo
+paper is the architecture. The Zenodo record is All Rights Reserved; a citation
+needs no licence, and no text would be reproduced.
+
+---
+
+## Related work — HAIWC  · Chris D'Aloisio and Christian Davenport
+
+**Publication (9 December).** *Human–AI Work Coordination: A framework for
+accountable work across human and AI contributions*, v1.0, Zenodo,
+doi:10.5281/zenodo.25011274, CC-BY-4.0. A four-page public research overview; it
+proposes no runtime enforcement, credential service or access-control layer.
+
+**Relation.** The closest external description of the same problem: what was
+authorized, what someone actually relied on, and which decisions need another look
+when evidence changes. Its three-way split — Acceptance, Authorized Reliance,
+Actual Reliance — is not something our record family carries as three separate
+records. The changing-evidence section is the same boundary as REQ-8 and the
+carrier-pickup fixture: earlier versions, decision records and later corrections
+stay distinguishable; the history explains what was known or cited at the time; it
+does not prove that an event occurred. "A decision note can provide evidence of
+that use; receipt or forwarding alone may leave it unknown."
+
+**Text direction for `-05`.** Cite the Zenodo record in Related Work as the
+research-framework account of authorized and actual reliance and of changing
+evidence. Do not treat it as defining record semantics or requirements.
+
+**Source.** Announcement on the carrier-pickup thread, 15 December.
+
+---
+
 ## What is not going into `-05`
 
 - No requirement beyond the above. Each addition multiplies objections.
@@ -328,6 +376,8 @@ set.
 | Ise (Kumon Shuichi) — OWASP ACS discussion #128 | REQ-4 outcome, result delivery and evidence binding |
 | WIMSE list reviewer — `draft-ietf-wimse-aims-01` | the AIMS section 11 boundary: provenance of action and decision, not verification of the record |
 | Songbo Bu — `draft-ietf-wimse-aims-01` §10.4 example | operation applicability: ESTABLISHED / MISMATCH / INDETERMINATE |
+| Maureen Doyle-Spare — SSRN and Zenodo preprints | related-work request (pending) |
+| Christian Davenport and Chris D'Aloisio — HAIWC overview, `doi:10.5281/zenodo.25011274` | Related Work; Acceptance / Authorized Reliance / Actual Reliance |
 | Internal | X1 |
 
 Between them: one ran a conformance corpus against our schemas and reported
