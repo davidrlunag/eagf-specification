@@ -18,7 +18,7 @@ The scope covers original EAGF research prose and synthetic examples in these 11
 - `examples/delegation-cases.md`
 - `research/open-questions.md`
 
-The approved scope excludes other repository files, third-party material, independently licensed IETF documents and extracts, Alygn commercial source code and assets, unpublished private Agent Trust Knowledge material, and trademarks. External materials retain their own terms. Internet-Draft revision 04 carries its own copyright and IETF Trust notices. [Revision 04](https://datatracker.ietf.org/doc/draft-luna-eagf-agent-delegation-semantics/04/) · [IETF Trust Legal Provisions](https://trustee.ietf.org/documents/trust-legal-provisions/)
+The approved scope excludes other repository files, third-party material, independently licensed IETF documents and extracts, Alygn commercial source code and assets, unpublished private Agent Trust Knowledge material, and trademarks. External materials retain their own terms. Internet-Draft revision 05 carries its own copyright and IETF Trust notices. [Revision 05](https://datatracker.ietf.org/doc/draft-luna-eagf-agent-delegation-semantics/05/) · [IETF Trust Legal Provisions](https://trustee.ietf.org/documents/trust-legal-provisions/)
 
 ## Attribution
 

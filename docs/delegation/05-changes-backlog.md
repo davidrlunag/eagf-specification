@@ -13,11 +13,13 @@ carrier pickup fixture at `ffa42d8`.  Those commits are unchanged.  The `-05`
 conformance changes are being prepared on `main`.
 
 **Status (2026-12-16):** `draft-luna-eagf-agent-delegation-semantics-05.md`
-implements the decided changes below.  E6 (separate verification statement) and
-the unresolved-dependency question are not taken into this revision.  The package
-implements E1–E3, separate attestation, anchoring and the defeasibility vector;
-D1–D3, the cumulative-bound verifier and the result-delivery clauses are
-specified in the draft but not yet modelled in the five record schemas.
+implements the decided changes below and was published as
+`draft-luna-eagf-agent-delegation-semantics-05` on 16 December 2026.  E6
+(separate verification statement) and the unresolved-dependency question are not
+taken into this revision.  The package implements E1–E3, separate attestation,
+anchoring and the defeasibility vector; D1–D3, the cumulative-bound verifier and
+the result-delivery clauses are specified in the draft but not yet modelled in
+the five record schemas.
 
 ---
 

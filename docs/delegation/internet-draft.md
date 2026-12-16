@@ -1,6 +1,6 @@
 # Delegation and handoff research
 
-David Luna's *Semantic Governance Requirements for AI Agent Delegation and Handoff* (draft-luna-eagf-agent-delegation-semantics-04) is an individual Internet-Draft and a work in progress. As of 29 November 2026, the Datatracker listed revision 04 as active. An individual submission carries no IETF endorsement or approved standards status. The draft examines semantic requirements across tool calls and agent handoffs and leaves protocol design open. [Datatracker record](https://datatracker.ietf.org/doc/draft-luna-eagf-agent-delegation-semantics/) · [Revision 04](https://datatracker.ietf.org/doc/draft-luna-eagf-agent-delegation-semantics/04/)
+David Luna's *Semantic Governance Requirements for AI Agent Delegation and Handoff* (draft-luna-eagf-agent-delegation-semantics-05) is an individual Internet-Draft and a work in progress. As of 16 December 2026, the Datatracker listed revision 05 as active. An individual submission carries no IETF endorsement or approved standards status. The draft examines semantic requirements across tool calls and agent handoffs and leaves protocol design open. [Datatracker record](https://datatracker.ietf.org/doc/draft-luna-eagf-agent-delegation-semantics/) · [Revision 05](https://datatracker.ietf.org/doc/draft-luna-eagf-agent-delegation-semantics/05/)
 
 | Read | Questions to bring to a review |
 | --- | --- |
@@ -10,6 +10,6 @@ David Luna's *Semantic Governance Requirements for AI Agent Delegation and Hando
 | §§5.8 and 6 | What changes prospectively after revocation? Which historical records let an independent reviewer reconstruct the prior state? |
 | §§7–8 | What is the minimum information a receiving party or evaluator needs, and how can sensitive evidence stay under appropriate access controls? |
 
-Appendix A provides an informative mapping to EAGF conformance rule IDs. This edition cites revision 04 and provides research cases for discussion. Consult the Datatracker for the draft's text, notices, revision history, and references.
+Appendix A provides an informative mapping to EAGF conformance rule IDs. This edition cites revision 05 and provides research cases for discussion. Consult the Datatracker for the draft's text, notices, revision history, and references.
 
 See the [open research questions](../../research/open-questions.md) and [synthetic delegation cases](../../examples/delegation-cases.md). The [contribution guide](../../CONTRIBUTING.md) describes how to submit critiques, alternative models, interoperability scenarios, and reproducible tests.
