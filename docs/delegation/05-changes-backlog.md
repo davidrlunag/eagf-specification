@@ -277,7 +277,7 @@ no evidence format.
 
 ---
 
-## Related-work request — reasoning-layer governance  · Maureen Doyle-Spare
+## Related work — reasoning-layer governance  · Maureen Doyle-Spare
 
 **Request (15 December).** Add her earlier publications to the related-work
 section of the next revision: `Agentic Workflow Drift and Agentic Workflow
@@ -292,11 +292,21 @@ handoff of authority and the records that make it verifiable. The point of conta
 is the semantic gap between permissions and organizational authority and the
 pre-execution gate, not any one requirement of the draft.
 
-**Decision pending.** Read the Zenodo paper. If included, one bullet in Related
-Work citing the Zenodo paper, stating the boundary, and no change to a
-requirement. The SSRN papers are the failure taxonomy and the index; the Zenodo
-paper is the architecture. The Zenodo record is All Rights Reserved; a citation
-needs no licence, and no text would be reproduced.
+**Confirmed (16 December).** She reviewed `-04` and identifies REQ-2 and REQ-6 as
+the intersections. For REQ-2, sections 9 and 10 address pre-execution semantic
+authorization, deterministic enforcement and decision-level governance evidence.
+For REQ-6, the institutional ownership mechanics are in section 14.7: five
+mechanics with named owners and defined authority pathways, traceable through the
+Semantic Audit Trail. Appendix A adds the deployment ownership readiness matrix.
+
+**Decision.** Cite the Zenodo paper in Related Work of `-05`. One bullet, no
+change to a requirement, and do not cite the two SSRN papers. The Zenodo record is
+All Rights Reserved; a citation needs no licence, and no text will be reproduced.
+
+**Text direction.** One bullet citing [DOYLE-SPARE-2026] for the two
+intersections (sections 9 and 10 for REQ-2; section 14.7 for REQ-6) and for the
+boundary: the work governs the reasoning layer, not the delegation and handoff of
+authority or the records that make it verifiable.
 
 ---
 
