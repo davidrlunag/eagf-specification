@@ -130,6 +130,29 @@ auditor has to trust the platform.
 
 **Source.** OWASP ACS discussion #128, 26 November.
 
+### E6. Candidate — verification is a separate, append-only statement about the record  · WIMSE list
+
+**Gap.** The package stores `verification` inside the evidence record. A
+verification can be made later, by a party other than the writer, and can change
+or be contradicted without the record changing. Putting it in the record couples
+the record's identity to a later assessment and invites rewriting it.
+
+**Text direction (candidate).** A verification state is a statement about a record,
+not a field of the record. It is carried in a separate statement that cites the
+record by digest; the original record stays immutable and later verification is
+appended. The state vocabulary describes the record only — `recomputed`, `failed`,
+`unresolvable`, `not_checked` — and names the verifier, the method or profile and
+the time. Provenance stays on the original record; attestation is about the
+assertion, not the record, and is not a verification state. The statement makes
+its negative scope explicit: what was not checked is not the same as an empty
+check. Where a digest is used, the statement names the rule by which the digest
+was computed; a digest over wire bytes supports citation, and cross-implementation
+recomputation needs the canonicalization rule named.
+
+**Source.** WIMSE list, 15 December 2026: Darren Wright
+(`draft-wright-verdict-record-05`), Dennis Christie (ASIN-HHC); consistent with
+Zambo's separate checker report and E1–E4.
+
 ---
 
 ## REQ-4 — Outcome, result delivery and evidence binding  · Ise (Kumon Shuichi)
@@ -261,6 +284,24 @@ confirm.
 **Source.** Reply to the `-04` announcement on the WIMSE list, 15 December. The
 reading is a reader's, not the authors'.
 
+**List response (15 December).** Darren Wright (Sencor AI; not an AIMS author)
+reads section 11 the same way and proposes a separate statement that cites the
+event by digest. He adds the one hook the minimum set needs: a stable event
+identifier and a content digest. Dennis Christie (ASIN-HHC) agrees, asks whether
+the negative scope ("what was not checked") in a verification statement is
+required or optional, and asks whether the digest pins the event as serialized on
+the wire or a canonical form; he proposes an append-only verification event with
+state, verifier, method, timestamp and evidence reference. Darren points to
+`draft-wright-verdict-record-05`. A common state vocabulary in AIMS would keep
+profiles from each inventing labels for the same distinction.
+
+**Position for `-05`.** Leave verification out of the minimum event set; support
+the single addition of a stable event identifier and digest. The negative scope
+belongs in the verification statement. The digest rule must be named if the digest
+is to support more than citation. The state vocabulary must keep provenance (who
+wrote or observed) and attestation (about the assertion) out of the verification
+states.
+
 **Related: AIMS §10.4 operation applicability (Songbo Bu, 3 December).** The
 standalone example for the receiving service keeps three cases distinct:
 `ESTABLISHED` (confirmation authenticated and identifying this order),
@@ -385,8 +426,10 @@ set.
 | Christian Janbjer — OWASP ACS discussion #128 | D3; E5 |
 | Ise (Kumon Shuichi) — OWASP ACS discussion #128 | REQ-4 outcome, result delivery and evidence binding |
 | WIMSE list reviewer — `draft-ietf-wimse-aims-01` | the AIMS section 11 boundary: provenance of action and decision, not verification of the record |
+| Darren Wright — `draft-wright-verdict-record-05` | E6; stable event identifier and digest; negative scope |
+| Dennis Christie — ASIN-HHC | E6; append-only verification events; digest pinning |
 | Songbo Bu — `draft-ietf-wimse-aims-01` §10.4 example | operation applicability: ESTABLISHED / MISMATCH / INDETERMINATE |
-| Maureen Doyle-Spare — SSRN and Zenodo preprints | related-work request (pending) |
+| Maureen Doyle-Spare — SSRN and Zenodo preprints | related-work citation (confirmed 16 December) |
 | Christian Davenport and Chris D'Aloisio — HAIWC overview, `doi:10.5281/zenodo.25011274` | Related Work; Acceptance / Authorized Reliance / Actual Reliance |
 | Internal | X1 |
 
