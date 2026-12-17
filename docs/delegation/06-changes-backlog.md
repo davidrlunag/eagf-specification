@@ -1,0 +1,143 @@
+# Backlog for `-06`
+
+**Status (2026-12-16):** initial candidates recorded after
+`draft-luna-eagf-agent-delegation-semantics-05` was published on 16 December
+2026. Updated the same day after Ise (Kumon Shuichi) published v0.5 and
+corrected the attribution of cases K and L. Nothing here is committed to a
+revision; no `-06` date is set.
+
+Other open items from the `-05` cycle remain in
+[05-changes-backlog.md](05-changes-backlog.md). This file records candidates
+raised after `-05` was published.
+
+---
+
+## REQ-4 — Evidence binding
+
+### F1. A content digest does not establish an occurrence · Ise (Kumon Shuichi)
+
+**Gap.** REQ-4 requires evidence confirming an Outcome to be bound to the
+operation it concerns, "for example by an action_digest or an effect_id". A
+digest of the request is content binding: it identifies what was asked, not
+which occurrence. If the same content can occur twice — retries, parallel
+agents, or a provider processing a second identical request — a record that
+carries only the digest does not let the observer say which occurrence it
+reports. The ACS `request_id`/`request_id_ref` correlate the hook request and
+result inside the host; they are not a provider occurrence binding. A local
+operation ID that the provider does not echo does not bind either. Nor does an
+approval nonce establish an effect: DEWP §4.7 allows multiple dispatch records
+for one nonce, as v0.5 M and O show.
+
+**Text direction.** Distinguish content binding from occurrence binding in
+REQ-4. Evidence confirming an Outcome MUST bind to the occurrence it concerns,
+by an occurrence reference the provider can echo or that is otherwise trusted
+(for example an `effect_id`/provider transaction id). A content digest MAY
+additionally bind the content. An approval nonce binds an approval, not by
+itself an effect. Where no occurrence can be established, the Outcome remains
+unconfirmed, not failed.
+
+**Evidence.** Ise's v0.4 case J, unchanged in v0.5: two identical requests, one
+digest-only record; neither occurrence is confirmed and both retries stay held.
+The example also checks that a local operation ID not echoed by the provider
+cannot substitute. v0.5 N adds a provider transaction id without a trusted link
+to the request, and P shows that a complete provider ledger is a separate
+assumption about effect counts.
+
+**Source.** Ise (Kumon Shuichi), v0.4 and v0.5 of
+`acs-execution-outcome-example`, OWASP ACS Discussion #128, 16 December 2026:
+https://github.com/iseyan/acs-execution-outcome-example/tree/v0.5
+
+---
+
+## REQ-2 — Decision Reference
+
+### F2. An approval that binds only content does not identify the Decision · Ise (Kumon Shuichi) / Christian Janbjer
+
+**Gap.** D3 requires the adopting Subject to sign the exact request, or its
+`action_digest`, with scope and conditions, and says the Decision reference is
+the digest of that signed approval. Two Decisions on identical request content
+and scope can be signed over the same content; if the Decision reference is the
+digest of that signed approval and nothing in the signed content identifies the
+Decision, the references do not distinguish the two. D3 rejects reuse for a
+different `action_digest` but does not require a unique Decision occurrence. It
+also does not say whether an approval may cover more than one dispatch. The
+K/L correction matters here: K illustrates the evidence binding in DEWP §4.7,
+and L illustrates the single-use mechanism in DIV §5. DEWP §4.7 permits multiple dispatch records under one nonce, so a nonce
+is not by itself a one-time dispatch guard. Single use is a profile mechanism
+(DIV is one example), not a property guaranteed by DEWP evidence binding.
+
+**Text direction.** In REQ-2/D3, require the Decision reference to identify the
+exact Decision when identical requests can be approved more than once (for
+example by a unique Decision identifier or nonce inside the signed approval).
+Keep the question of single use separate: where a profile prohibits a second
+dispatch or effect from one approval, it must state that mechanism and enforce
+it atomically; where multiple dispatch records are permitted, they need separate
+effect evidence (F3). A content digest does not by itself bind the Decision
+occurrence.
+
+**Evidence.** Ise's v0.4 K and L, unchanged in v0.5: K binds evidence with a
+provider, nonce and digest; L consumes an approval once at the gate and rejects
+reuse even with an identical digest. v0.5 M and O show that one nonce can have
+multiple dispatch records, and v0.5 N shows that a provider transaction id
+needs a trusted request mapping.
+
+**Source.** Ise (Kumon Shuichi), v0.4 and v0.5, OWASP ACS Discussion #128;
+Christian Janbjer, `draft-janbjer-dewp` §4.7 (evidence binding) and
+`draft-janbjer-div` §5 (single use).
+
+---
+
+## REQ-4 — Dispatch, effect count and completeness
+
+### F3. Dispatch records do not establish the number of effects · Ise (Kumon Shuichi)
+
+**Gap.** An approval or nonce can map to more than one dispatch record. Two
+dispatch records with the same nonce and payload do not show whether the
+provider posted zero, one or two effects. A provider effect ledger can establish
+at least one effect if it is partial, and an exact count if it is complete over
+a closed observation window; but completeness and the window are assumptions
+about the evidence, and the ledger does not show which dispatch caused which
+posting. EAGF REQ-4 requires evidence of an Outcome, but it does not state how
+multiple effects under one approval are counted or how a "complete" ledger is
+claimed and checked.
+
+**Text direction.** Keep approval, dispatch, effect and result delivery
+separate. A profile that claims an exact effect count MUST identify the
+observation window and the completeness basis of the evidence, and MUST NOT
+infer the count from the number of dispatches or approval uses. A partial report
+with one matching effect may establish at least one effect, not an exact count.
+Where an exact count matters, the evidence should provide stable per-effect
+identifiers and a trustworthy completeness claim. A dispatch conflict is a
+distinct result from an unresolved effect count.
+
+**Evidence.** Ise's v0.5 M–P. M: two sends under one nonce and same payload,
+exact count unknown. N: a provider transaction id without a trusted request
+mapping, unknown. O: two different payload hashes under one nonce, reported as a
+dispatch conflict. P: a complete provider ledger establishes zero, one or two
+refunds within the window, but not which send caused each posting; a partial
+ledger leaves the exact count open. The `complete` flag is a synthetic
+assumption that the example cannot verify.
+
+**Source.** Ise (Kumon Shuichi), v0.5, OWASP ACS Discussion #128;
+`draft-janbjer-dewp` §4.7.
+
+---
+
+## Open questions
+
+- Should occurrence binding be required for every Outcome, or only where a
+  profile can produce more than one request with the same content? The EAGF
+  requirement already says "bound to the operation it concerns"; the
+  clarification must not create a new exception.
+- Which identifier binds which layer: a Decision/approval id or nonce, a
+  dispatch/Attempt id, or an effect/provider transaction id? Which party must
+  issue and echo each one?
+- How is the completeness and observation window of a provider ledger evidenced
+  and checked? What may a verifier conclude from a partial report?
+- Should single use be a requirement in REQ-2, a profile property, or security
+  guidance? Which point consumes the approval, and how is atomic consumption
+  tested?
+- How does a provider-issued effect id get tied back to the request when the
+  request supplies no operation id? This is case N.
+- The five-record schema package does not yet model occurrence binding, single
+  use or effect-count evidence.
