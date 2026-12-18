@@ -4,8 +4,9 @@
 `draft-luna-eagf-agent-delegation-semantics-05` was published on 16 December
 2026. Updated the same day after Ise (Kumon Shuichi) published v0.5 and
 corrected the attribution of cases K and L. Updated 17 December with F4 from the
-agentproto Q17 thread and G1–G2 from Brennan Zambo's `-05` recheck. Nothing here
-is committed to a revision; no `-06` date is set.
+agentproto Q17 thread and G1–G2 from Brennan Zambo's `-05` recheck. Updated with
+F5 from Arjun Garg's issue #10 clarification. Nothing here is committed to a
+revision; no `-06` date is set.
 
 Other open items from the `-05` cycle remain in
 [05-changes-backlog.md](05-changes-backlog.md). This file records candidates
@@ -159,6 +160,54 @@ agentproto; see the
 
 **Source.** Kayode Oluwole Elekula, reply in the agentproto thread, 17 December
 2026; Andrii Akhtanin, same thread.
+
+---
+
+## REQ-2 — Revisioned authorization and the governing evaluation event
+
+### F5. Identify the evaluated authorization revision and the governing event · Arjun Garg
+
+**Gap.** REQ-2 requires the Decision reference and separately references the
+governing policy; REQ-1 requires status at dispatch. Neither requires a Decision
+that depends on changing authorization to identify the *specific Authority or
+Delegation revision* it reports having evaluated, nor to make the event the
+governing policy selects for that evaluation unambiguous. The two can change
+independently: the issuer-effective revision, the revision received by the
+service, the revision available at the decision point and the revision reported
+used may differ. Selecting acceptance or booking as the reference event can also
+change the finding on the same evidence.
+
+**Text direction.** Where a Decision depends on revisioned authorization, the
+Decision record MUST identify, by a content-binding reference, the specific
+Authority or Delegation revision it reports having evaluated, or explicitly
+state that the revision cannot be established. The versioned object is the
+Authority or Delegation revision relied on, not a revision of the governing
+policy or of an individual approval; those are distinct objects. The governing
+evaluation event (for example acceptance, booking, or another event selected by
+the governing policy) MUST also be unambiguously identifiable. Where the
+governing policy already identifies the event unambiguously, a versioned,
+content-binding policy reference satisfies this without a duplicate field in the
+Decision record. The requirement is conditional on Decisions that depend on
+revisioned authorization; it does not require unconditional fields in every
+Decision record. It applies in addition to, not instead of, REQ-1's
+status-at-dispatch rule. "Reported evaluated" remains a claim, not proof of
+application; an unknown revision or governing event is an explicit limitation,
+not a pass.
+
+**Evidence.** Arjun Garg's issue #10 and `draft-garg-audit-authorization-in-force-02`
+§§3 and 7: a payment accepted under revision 1 can be booked after revision 2
+takes effect, and the same evidence yields different findings depending on
+whether acceptance or booking is selected. The pinned synthetic example is the
+AER-1 authorization-availability demonstration, `pair1`. This complements D1
+(binding to material actually consumed) without treating an authorization
+revision reference as proof of application.
+
+**Source.** Arjun Garg, issue #10, 16 December 2026, and clarification of
+18 December 2026:
+https://github.com/davidrlunag/eagf-specification/issues/10#issuecomment-7828166836.
+David Luna's reply accepting both semantics for `-06` is
+https://github.com/davidrlunag/eagf-specification/issues/10#issuecomment-7826053297.
+The issue is https://github.com/davidrlunag/eagf-specification/issues/10.
 
 ---
 
