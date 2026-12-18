@@ -60,7 +60,7 @@ Sin dependencias — funciona en un intérprete pelado, sin red:
 
 ```bash
 cd eagf-specification
-python -m eagf.validate_cli --selftest   # 39 comprobaciones + 18 ejemplos
+python -m eagf.validate_cli --selftest   # 40 comprobaciones + 18 ejemplos
 python -m eagf.validate_cli --examples
 python -m eagf.validate_cli examples/carrier-pickup-basis-unknown/01-evidence-e1-delivery-confirmation.json
 ```

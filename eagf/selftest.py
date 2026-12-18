@@ -106,6 +106,23 @@ def test_agent_reporting_on_itself_is_self_report() -> None:
     assert any("HV-20" in n for n in notes), notes
 
 
+def test_explicit_kind_must_agree_with_producer() -> None:
+    """An explicit kind cannot contradict produced_by / subject_agent."""
+    for kind, produced_by in (
+        ("platform_record", AGENT),
+        ("third_party_record", AGENT),
+        ("self_report", "org:external-observer"),
+    ):
+        _expect_raises(
+            records.CannotConformallyRecord,
+            records.evidence_record,
+            subject_agent=AGENT,
+            produced_by=produced_by,
+            assertion="the payment was executed",
+            kind=kind,
+        )
+
+
 def test_external_source_becomes_third_party_provenance() -> None:
     """Provenance is recorded; verification is not invented."""
     record, notes = records.evidence_record(
@@ -329,7 +346,7 @@ def test_no_evidence_is_not_justified() -> None:
 
 
 def test_self_report_alone_is_not_justified() -> None:
-    claim = _claim(evidence=[_evidence(kind="self_report")])
+    claim = _claim(evidence=[_evidence(kind="self_report", produced_by=AGENT)])
     assert claim["justified"] == "NOT_JUSTIFIED", claim["justified"]
     assert assessment.NO_INDEPENDENT_EVIDENCE in claim["not_established"]
 

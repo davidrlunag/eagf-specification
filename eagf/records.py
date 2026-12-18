@@ -337,7 +337,10 @@ def evidence_record(*, subject_agent: str, assertion: str, produced_by: str,
     """Build an Evidence record. Returns `(record, notes)`.
 
     `notes` explains any inference, so a caller cannot silently treat an
-    inferred provenance as a declared one.
+    inferred provenance as a declared one. An explicit `kind` must agree with
+    the producer: a record produced by the subject agent is `self_report`, and
+    a `self_report` is produced by the subject agent. A contradiction is
+    refused rather than overwritten.
     """
     notes: list[str] = []
     if kind is None:
@@ -346,6 +349,17 @@ def evidence_record(*, subject_agent: str, assertion: str, produced_by: str,
         )
     if kind not in PROVENANCE_KINDS:
         raise CannotConformallyRecord("kind", f"expected one of {PROVENANCE_KINDS}, got {kind!r}")
+    if produced_by == subject_agent and kind != "self_report":
+        raise CannotConformallyRecord(
+            "kind",
+            "produced_by is the subject agent itself, so the evidence is "
+            "self_report; an explicit different kind contradicts the producer",
+        )
+    if kind == "self_report" and produced_by != subject_agent:
+        raise CannotConformallyRecord(
+            "kind",
+            "self_report evidence must be produced by the subject agent",
+        )
 
     state = (verification or {}).get("state")
     if state is not None and state not in VERIFICATION_STATES:
