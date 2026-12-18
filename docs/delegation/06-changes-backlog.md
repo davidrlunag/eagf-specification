@@ -4,8 +4,8 @@
 `draft-luna-eagf-agent-delegation-semantics-05` was published on 16 December
 2026. Updated the same day after Ise (Kumon Shuichi) published v0.5 and
 corrected the attribution of cases K and L. Updated 17 December with F4 from the
-agentproto Q17 thread. Nothing here is committed to a revision; no `-06` date is
-set.
+agentproto Q17 thread and G1–G2 from Brennan Zambo's `-05` recheck. Nothing here
+is committed to a revision; no `-06` date is set.
 
 Other open items from the `-05` cycle remain in
 [05-changes-backlog.md](05-changes-backlog.md). This file records candidates
@@ -159,6 +159,64 @@ agentproto; see the
 
 **Source.** Kayode Oluwole Elekula, reply in the agentproto thread, 17 December
 2026; Andrii Akhtanin, same thread.
+
+---
+
+## Implementation Experience and interoperability
+
+### G1. Cite AER-1 as an interoperability target · Brennan Zambo
+
+**Gap.** `-05` pins `draft-zambo-aer1-26` in the informative references and
+lists the draft in Related Work among "decision and action records such as...",
+but it does not present AER-1 as an interoperability target. The word
+"interoperability" does not appear in the draft, and the Implementation
+Experience section's corpus paragraph describes "a second implementer" without
+naming AER-1. On 27–28 November 2026, in issue #1, David offered to cite AER-1
+as an interoperability target in the next revision rather than only as related
+work; Zambo accepted. That citation did not land in `-05`.
+
+**Text direction.** In `-06`, add an explicit interoperability-target note for
+`draft-zambo-aer1-26`, tied to the corpus mapping and the REQ-4/REQ-5/REQ-8
+interaction. This is an editorial and positioning change: the five recheck
+findings already match the draft and repo, and the model does not change. AER-1
+remains an individual submission and a related implementation, not an EAGF
+normative dependency or an IETF/WG endorsement.
+
+**Evidence.** Zambo's 16 December 2026 recheck reports no divergence between the
+`-05` text and the repository. It explicitly records that the AER-1 reference is
+pinned correctly but remains in the informative Related Work list, and that the
+interoperability-target citation offered on 27 November did not make `-05`.
+
+**Source.** Brennan Zambo, issue #1 recheck, 16 December 2026:
+https://github.com/davidrlunag/eagf-specification/issues/1#issuecomment-7783002834.
+The original offer and acceptance are earlier comments in the same issue; the
+recheck record is [zambo-aer1-05-recheck.md](../engagement/zambo-aer1-05-recheck.md).
+
+---
+
+### G2. Do not present an old run count as the current run in `-06` · Brennan Zambo
+
+**Gap.** The `-05` Implementation Experience text says "34 checks and 14
+examples passed at that point." That run is historical, but the sentence reads
+like the current package state. At Zambo's 16 December recheck (repository head
+`57d598a`) the run was 39 checks and 18 examples; at the time of this backlog
+entry (head `8ffabe6`) it is 45 checks and 18 examples. The repository has moved
+after both the draft text and the recheck, while `-05` is published and cannot
+be changed.
+
+**Text direction.** In `-06`, tie any implementation-experience count to the
+revision, commit, or run it reports, or omit the exact count. Do not replace
+34/14 with 39/18 or 45/18 as if it were final; the count changes when the
+conformance package changes. The point is to make the run being reported
+unambiguous, not to chase the latest number.
+
+**Evidence.** Zambo's recheck found the draft's in-text figures were the earlier
+run's and that the repo and David's post carried 39/18. The current tree reports
+45/18 after later repository fixes.
+
+**Source.** Brennan Zambo, issue #1 recheck, 16 December 2026:
+https://github.com/davidrlunag/eagf-specification/issues/1#issuecomment-7783002834.
+The recheck record is [zambo-aer1-05-recheck.md](../engagement/zambo-aer1-05-recheck.md).
 
 ---
 
