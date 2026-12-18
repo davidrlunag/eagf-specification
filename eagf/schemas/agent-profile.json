@@ -59,9 +59,8 @@
 
     "authority_grants": {
       "type": "array",
-      "description": "Bounded organizational Authority. Replaces the previous `authority: [\"action\", ...]` permission list, which modelled infrastructure permission rather than Authority (RM-003C, REQ-1).",
-      "items": { "$ref": "https://alygn.us/schemas/common.json#/$defs/bounded_authority_scope" },
-      "minItems": 1
+      "description": "Bounded organizational Authority. Replaces the previous `authority: [\"action\", ...]` permission list, which modelled infrastructure permission rather than Authority (RM-003C, REQ-1). Must be empty when lifecycle_state is revoked or retired.",
+      "items": { "$ref": "https://alygn.us/schemas/common.json#/$defs/bounded_authority_scope" }
     },
 
     "lifecycle_state": {
@@ -115,6 +114,16 @@
       },
       "then": {
         "properties": { "authority_grants": { "maxItems": 0 } }
+      }
+    },
+    {
+      "description": "An agent that is not revoked or retired must carry at least one live Authority grant.",
+      "if": {
+        "required": ["lifecycle_state"],
+        "properties": { "lifecycle_state": { "enum": ["proposed", "registered", "active", "suspended"] } }
+      },
+      "then": {
+        "properties": { "authority_grants": { "minItems": 1 } }
       }
     }
   ],

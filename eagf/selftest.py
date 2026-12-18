@@ -506,3 +506,46 @@ def test_unresolvable_is_distinct_from_failed_and_from_not_checked() -> None:
         verification={"state": "not_checked"},
     )
     assert not validation.validate_record(not_checked, "evidence")
+
+
+def _profile_kwargs(**overrides):
+    base = dict(
+        legacy_aai=AGENT,
+        owner="acme.example",
+        purpose={
+            "statement": "Prepare supplier invoice recommendations for accounts payable.",
+            "exclusions": ["must not execute payments"],
+        },
+        authority_grants=[],
+        accountable_owner={
+            "principal": "org:acme-ap-operations",
+            "kind": "organizational_unit",
+            "resolvable_at": "https://directory.acme.example/units/ap-operations",
+        },
+    )
+    base.update(overrides)
+    return base
+
+
+def test_revoked_and_retired_profiles_can_have_no_grants() -> None:
+    for status in ("REVOKED", "RETIRED"):
+        record = records.agent_profile_record(**_profile_kwargs(lifecycle_status=status))
+        assert record["lifecycle_state"] == status.lower()
+        assert record["authority_grants"] == []
+
+
+def test_profile_grants_must_match_lifecycle() -> None:
+    _expect_raises(
+        records.CannotConformallyRecord, records.agent_profile_record,
+        **_profile_kwargs(lifecycle_status="ACTIVE"),
+    )
+    grant = records.authority_grant(
+        purpose="propose_invoice_approval",
+        delegator="role:ap-supervisor",
+        excludes=["payment_execution"],
+    )
+    for status in ("REVOKED", "RETIRED"):
+        _expect_raises(
+            validation.RecordNotConformant, records.agent_profile_record,
+            **_profile_kwargs(lifecycle_status=status, authority_grants=[grant]),
+        )

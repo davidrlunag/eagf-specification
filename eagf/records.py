@@ -246,11 +246,13 @@ def agent_profile_record(*, legacy_aai: str, owner: str, purpose: dict[str, Any]
                          created_at: Any = None,
                          created_by: str | None = None) -> dict[str, Any]:
     agent_id, inferred_aliases = normalise_agent_id(legacy_aai, owner=owner)
-    if not authority_grants:
+    state = lifecycle_state(lifecycle_status)
+    if not authority_grants and state not in ("revoked", "retired"):
         raise CannotConformallyRecord(
             "authority_grants",
-            "an agent with no bounded Authority grant cannot be governed; "
-            "registering it would record a subject with no mandate",
+            "an agent that is not revoked or retired with no bounded Authority "
+            "grant cannot be governed; registering it would record a subject "
+            "with no mandate",
         )
 
     all_aliases = list(dict.fromkeys([*inferred_aliases, *aliases]))
@@ -258,7 +260,7 @@ def agent_profile_record(*, legacy_aai: str, owner: str, purpose: dict[str, Any]
         "agent_id": agent_id,
         "accountable_owner": accountable_owner,
         "purpose": purpose,
-        "lifecycle_state": lifecycle_state(lifecycle_status),
+        "lifecycle_state": state,
         "authority_grants": list(authority_grants),
         "agent_type": agent_type,
     }

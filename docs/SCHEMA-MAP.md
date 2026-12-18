@@ -33,7 +33,7 @@ Estas no son recomendaciones en prosa: el validador las rechaza.
 | HV-08 — Recomendación ≠ Decisión | `recommendation.json` | `additionalProperties: false` y **ausencia** de campos de adopción: no hay dónde registrar `adopted_by` |
 | REQ-1 — límites obligatorios | `common.json#bounded_authority_scope` | `excludes` en `required` con `minItems: 1` |
 | REQ-1 — mandato no agotable por acumulación | `common.json#cumulative_bound` | campo presente y tipado; obligatorio por perfil, no por esquema base |
-| RM-007 — agente revocado no conserva Autoridad | `agent-profile.json` | `if lifecycle_state in {revoked, retired} then authority_grants.maxItems: 0` |
+| RM-007 — agente revocado o retirado no conserva Autoridad | `agent-profile.json` | `if lifecycle_state in {revoked, retired} then authority_grants.maxItems: 0`; otherwise `minItems: 1` |
 | REQ-6 — dueño responsable identificable | `agent-profile.json` | `accountable_owner` en `required`, con `kind` y `resolvable_at` |
 | REQ-2 — status en el momento de uso | `common.json#revocation_status` | exige `checked_at`; `unknown` es un valor explícito |
 | REQ-8 — integridad histórica | `common.json#integrity` | `record_digest` + `prev_digest` + `log_receipt` y `anchoring` opcionales |
@@ -60,7 +60,7 @@ Sin dependencias — funciona en un intérprete pelado, sin red:
 
 ```bash
 cd eagf-specification
-python -m eagf.validate_cli --selftest   # 40 comprobaciones + 18 ejemplos
+python -m eagf.validate_cli --selftest   # 42 comprobaciones + 18 ejemplos
 python -m eagf.validate_cli --examples
 python -m eagf.validate_cli examples/carrier-pickup-basis-unknown/01-evidence-e1-delivery-confirmation.json
 ```
