@@ -478,7 +478,8 @@ def decision_record(*, account: dict[str, Any],
         raise CannotConformallyRecord(
             "adopted_by", "HV-18: an agent output is not a Decision without an authorized adopter"
         )
-    if principal.startswith(("spiffe://", "did:", "agent:")):
+    # Reject every scheme agent_id allows, plus the legacy agent: prefix.
+    if principal.startswith(ALLOWED_ID_PREFIXES + ("agent:",)):
         raise CannotConformallyRecord(
             "adopted_by.principal",
             "an agent cannot adopt a Decision; HV-18 and REQ-2 require an "

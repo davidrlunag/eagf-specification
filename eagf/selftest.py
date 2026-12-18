@@ -270,10 +270,17 @@ def _decision_kwargs(**overrides):
 
 
 def test_agent_cannot_adopt_a_decision() -> None:
-    _expect_raises(
-        records.CannotConformallyRecord, records.decision_record,
-        **_decision_kwargs(adopted_by={"principal": AGENT}),
-    )
+    for principal in (
+        AGENT,
+        "did:web:partner.example:agents:settlement",
+        "urn:uuid:5f3a2c1e-8b7d-4f6a-9c2e-1d3b4a5c6d7e",
+        "https://agents.bank.example/id/payment-approver",
+        "agent:legacy-service-account",
+    ):
+        _expect_raises(
+            records.CannotConformallyRecord, records.decision_record,
+            **_decision_kwargs(adopted_by={"principal": principal}),
+        )
 
 
 def test_decision_without_adopter_is_refused() -> None:

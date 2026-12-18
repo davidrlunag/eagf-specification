@@ -1,10 +1,11 @@
 # Backlog for `-06`
 
-**Status (2026-12-16):** initial candidates recorded after
+**Status (2026-12-17):** initial candidates recorded after
 `draft-luna-eagf-agent-delegation-semantics-05` was published on 16 December
 2026. Updated the same day after Ise (Kumon Shuichi) published v0.5 and
-corrected the attribution of cases K and L. Nothing here is committed to a
-revision; no `-06` date is set.
+corrected the attribution of cases K and L. Updated 17 December with F4 from the
+agentproto Q17 thread. Nothing here is committed to a revision; no `-06` date is
+set.
 
 Other open items from the `-05` cycle remain in
 [05-changes-backlog.md](05-changes-backlog.md). This file records candidates
@@ -123,6 +124,44 @@ assumption that the example cannot verify.
 
 ---
 
+## REQ-2 — Human adopter identity and authority
+
+### F4. Human adoption needs independently verifiable role and authority · Kayode Oluwole Elekula
+
+**Gap.** D2 distinguishes a human or role from an automation identity and
+forbids recording an automation identity as the adopter. D3 requires the
+adopting Subject to sign the exact request or its `action_digest` with a key the
+platform does not hold. Neither requires a verifier to establish that the signer
+held the stated organizational role or the authority under which the Decision was
+adopted. A name or role string in the record, or a signature over the right
+content, is insufficient for that fact. In the Q17 example, a pricing manager
+caps a quote at $25 and requires schedule v2; the record must establish that the
+person who signed was authorized to do so, separately from the service that
+issued the quote.
+
+**Text direction.** Where a profile intends human adoption, the record MUST
+identify the adopter's organizational role and the authority under which they
+acted, and a verifier MUST be able to establish both from evidence independent of
+the platform writing the record. A signature proves control of a key; it does
+not by itself establish the role. The role/authority evidence should be bound to
+the adopter's identity and the time of adoption. Where either cannot be
+established, the adoption is not demonstrated, not passed. The mechanism is a
+profile choice: an organizational role credential, role-assignment record,
+signed delegation, or equivalent.
+
+**Evidence.** The Q17 quote exercise on the agentproto list, 17 December 2026:
+Andrii Akhtanin's costing scenario and Kayode Oluwole Elekula's answer that the
+human adopter is separate from the service, that the $25 cap and schedule v2
+are signed scope, and that identity and authority must be independently
+verifiable. Orie's list-scope note stopped individual-draft discussion on
+agentproto; see the
+[engagement record](../engagement/agentproto-q17-human-adoption.md).
+
+**Source.** Kayode Oluwole Elekula, reply in the agentproto thread, 17 December
+2026; Andrii Akhtanin, same thread.
+
+---
+
 ## Open questions
 
 - Should occurrence binding be required for every Outcome, or only where a
@@ -139,5 +178,14 @@ assumption that the example cannot verify.
   tested?
 - How does a provider-issued effect id get tied back to the request when the
   request supplies no operation id? This is case N.
+- What evidence should make a human adopter's organizational role and authority
+  independently verifiable, and against which trust anchor? A role credential,
+  an assignment record, or a signed delegation from the authority holder?
+- How should that role/authority evidence bind to the signing key, the adopted
+  Decision, and the time of adoption? What is the verifier's conclusion when it
+  cannot be established?
+- Does independent role/authority verification apply to every human-adoption
+  profile, or only where the Decision is consequential?
 - The five-record schema package does not yet model occurrence binding, single
-  use or effect-count evidence.
+  use, effect-count evidence or verification of the adopter's role and
+  authority.
