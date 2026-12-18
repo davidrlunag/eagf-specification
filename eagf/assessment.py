@@ -243,11 +243,8 @@ def explain(claim: dict[str, Any]) -> str:
         f"Verdict: {claim['justified']}",
     ]
     if claim.get("basis"):
-        counts: dict[str, int] = {}
-        for item in claim["basis"]:
-            counts[item["evidence_kind"]] = counts.get(item["evidence_kind"], 0) + 1
-        rendered = ", ".join(f"{kind}={count}" for kind, count in sorted(counts.items()))
-        lines.append(f"Rests on: {rendered}")
+        kinds = sorted({item["evidence_kind"] for item in claim["basis"]})
+        lines.append(f"Rests on: {', '.join(kinds)}")
     else:
         lines.append("Rests on: nothing")
     if claim.get("not_established"):

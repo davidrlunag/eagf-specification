@@ -490,10 +490,12 @@ def test_no_produced_record_contains_a_trust_score() -> None:
 
 
 def test_explain_prints_no_number() -> None:
-    text = assessment.explain(_claim())
+    text = assessment.explain(
+        _claim(question="may_approve_payment_within_the_limit")
+    )
     assert "JUSTIFIED" in text
-    assert "Rests on:" in text
-    assert not any(ch.isdigit() and f" {ch}" in text for ch in "0123456789")
+    assert "Rests on: platform_record" in text
+    assert not any(ch.isdigit() for ch in text)
 
 
 def test_authority_grant_may_cite_the_decision_that_created_it() -> None:
