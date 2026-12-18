@@ -15,12 +15,14 @@ import json
 import sys
 import traceback
 from pathlib import Path
+from urllib.parse import unquote, urljoin
 
 from . import validation
 
 PKG = Path(__file__).resolve().parent
 SCHEMA_DIR = PKG / "schemas"
 EXAMPLES_DIR = PKG / "examples"
+FIXTURES_DIR = PKG.parent / "examples"
 
 
 def infer_schema(doc: dict) -> str | None:
@@ -35,6 +37,60 @@ def infer_schema(doc: dict) -> str | None:
     if "accountable_owner" in doc:
         return "agent-profile"
     return None
+
+
+def _iter_schema_refs(node) -> list[str]:
+    refs: list[str] = []
+    if isinstance(node, dict):
+        ref = node.get("$ref")
+        if isinstance(ref, str):
+            refs.append(ref)
+        for value in node.values():
+            refs.extend(_iter_schema_refs(value))
+    elif isinstance(node, list):
+        for value in node:
+            refs.extend(_iter_schema_refs(value))
+    return refs
+
+
+def _json_pointer(document, pointer: str):
+    if pointer in ("", "#"):
+        return document
+    if pointer.startswith("#"):
+        pointer = pointer[1:]
+    if pointer == "":
+        return document
+    if not pointer.startswith("/"):
+        raise KeyError(f"unsupported JSON Pointer {pointer!r}")
+    current = document
+    for raw in pointer[1:].split("/"):
+        token = unquote(raw).replace("~1", "/").replace("~0", "~")
+        if isinstance(current, list):
+            try:
+                current = current[int(token)]
+            except (ValueError, IndexError) as exc:
+                raise KeyError(token) from exc
+        elif isinstance(current, dict):
+            if token not in current:
+                raise KeyError(token)
+            current = current[token]
+        else:
+            raise KeyError(token)
+    return current
+
+
+def _resolve_schema_ref(ref: str, document: dict, by_id: dict[str, dict]):
+    if ref.startswith("#"):
+        target = document
+        fragment = ref[1:]
+    else:
+        base, _, fragment = ref.partition("#")
+        current_id = document.get("$id", "")
+        resolved = urljoin(current_id, base) if current_id else base
+        if resolved not in by_id:
+            raise KeyError(f"unknown schema {resolved!r}")
+        target = by_id[resolved]
+    _json_pointer(target, fragment)
 
 
 def run_examples() -> int:
@@ -69,17 +125,76 @@ def run_examples() -> int:
     return 1 if failures else 0
 
 
-def check_schema_hygiene() -> int:
-    """Every schema must declare 2020-12 and an $id."""
+def run_fixture_examples() -> int:
+    """Validate the root examples/ fixtures against their inferred schemas."""
     failures = 0
+    checked = 0
+
+    for path in sorted(FIXTURES_DIR.rglob("*.json")):
+        relative = path.relative_to(FIXTURES_DIR)
+        try:
+            doc = json.loads(path.read_text(encoding="utf-8"))
+        except (OSError, json.JSONDecodeError) as exc:
+            failures += 1
+            print(f"FAIL  examples/{relative}: cannot read JSON: {exc}")
+            continue
+
+        schema_name = infer_schema(doc) if isinstance(doc, dict) else None
+        if schema_name is None:
+            failures += 1
+            print(f"FAIL  examples/{relative}: could not infer a schema")
+            continue
+
+        errors = validation.validate_record(doc, schema_name)
+        checked += 1
+        if errors:
+            failures += 1
+            print(f"FAIL  examples/{relative} as {schema_name}:")
+            for message in errors:
+                print(f"  at {message}")
+        else:
+            print(f"ok    examples/{relative} as {schema_name}")
+
+    print(f"\n{checked} fixture record(s) checked, {failures} unexpected result(s).")
+    return 1 if failures else 0
+
+
+def check_schema_hygiene() -> int:
+    """Every schema must declare 2020-12, have an $id, and resolve its $refs."""
+    failures = 0
+    documents: list[tuple[Path, dict]] = []
+    by_id: dict[str, dict] = {}
+
     for path in sorted(SCHEMA_DIR.glob("*.json")):
-        contents = json.loads(path.read_text(encoding="utf-8"))
+        try:
+            contents = json.loads(path.read_text(encoding="utf-8"))
+        except (OSError, json.JSONDecodeError) as exc:
+            print(f"FAIL  {path.name}: cannot read JSON: {exc}")
+            failures += 1
+            continue
+        if not isinstance(contents, dict):
+            print(f"FAIL  {path.name}: schema is not a JSON object")
+            failures += 1
+            continue
+
         if not contents.get("$schema", "").endswith("2020-12/schema"):
             print(f"FAIL  {path.name}: does not declare JSON Schema 2020-12")
             failures += 1
         if "$id" not in contents:
             print(f"FAIL  {path.name}: has no $id")
             failures += 1
+        else:
+            by_id[contents["$id"]] = contents
+        documents.append((path, contents))
+
+    for path, contents in documents:
+        for ref in _iter_schema_refs(contents):
+            try:
+                _resolve_schema_ref(ref, contents, by_id)
+            except (KeyError, TypeError, ValueError, IndexError) as exc:
+                print(f"FAIL  {path.name}: unresolved $ref {ref!r}: {exc}")
+                failures += 1
+
     print(f"schema hygiene: {failures} problem(s)")
     return failures
 
@@ -108,6 +223,8 @@ def run_selftest() -> int:
     hygiene = check_schema_hygiene()
     print()
     example_rc = run_examples()
+    print()
+    fixture_rc = run_fixture_examples()
 
     if failures:
         print()
@@ -115,7 +232,7 @@ def run_selftest() -> int:
             print(f"--- {name}\n{tb}")
 
     print(f"\n{ran} check(s) run, {len(failures)} failed.")
-    return 1 if failures or hygiene or example_rc else 0
+    return 1 if failures or hygiene or example_rc or fixture_rc else 0
 
 
 def main(argv: list[str] | None = None) -> int:

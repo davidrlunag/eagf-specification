@@ -22,7 +22,9 @@ python -m eagf.validate_cli --selftest
 No installation, no network, Python 3.9+. The evaluator implements exactly the
 JSON Schema keywords these schemas use and raises on any it does not know, so
 it cannot silently under-validate. If `jsonschema` is installed it is used
-instead, and the output says which backend ran.
+instead, and the output says which backend ran. The selftest also validates the
+records in the root `examples/` fixtures and checks that every `$ref` in the
+schema family resolves; CI runs the same command on pull requests.
 
 Validate a single record:
 

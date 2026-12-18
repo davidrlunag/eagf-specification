@@ -61,10 +61,13 @@ Sin dependencias — funciona en un intérprete pelado, sin red:
 
 ```bash
 cd eagf-specification
-python -m eagf.validate_cli --selftest   # 45 comprobaciones + 18 ejemplos
+python -m eagf.validate_cli --selftest   # 45 comprobaciones + 18 ejemplos + 17 fixtures
 python -m eagf.validate_cli --examples
 python -m eagf.validate_cli examples/carrier-pickup-basis-unknown/01-evidence-e1-delivery-confirmation.json
 ```
+
+El selftest valida también los registros de `examples/` contra el schema
+inferido y comprueba que todos los `$ref` de la familia de schemas resuelvan.
 
 Con `jsonschema` instalado, el mismo comando usa la implementación completa de
 draft 2020-12 (incluida validación de `format`) sin cambiar nada.
