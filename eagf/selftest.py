@@ -324,16 +324,21 @@ def test_recommendation_has_no_adoption_argument() -> None:
 # -- assessment: the replacement for the score -----------------------------
 
 def _claim(**overrides):
+    evidence = list(overrides.pop("evidence", [_evidence(kind="platform_record")]))
+    outcome_evidence_ids = overrides.pop(
+        "outcome_evidence_ids",
+        [record["evidence_id"] for record in evidence if "evidence_id" in record],
+    )
     kwargs = dict(
         agent_id=AGENT,
         question="may_approve_payment_up_to_5000_usd",
         purpose="accounts_payable_automation",
-        evidence=[_evidence(kind="platform_record")],
+        evidence=evidence,
+        outcome_evidence_ids=outcome_evidence_ids,
         authority_ref=records.decision_ref(
             "e5f6a7b8-c9d0-4e1f-2a3b-4c5d6e7f8091", DIGEST, resolved=True
         ),
         revocation={"status": "active", "checked_at": "2026-11-26T09:00:00Z"},
-        outcome_verified=True,
     )
     kwargs.update(overrides)
     return assessment.assess_reliance(**kwargs)
@@ -375,6 +380,8 @@ def test_complete_evidence_can_be_justified() -> None:
     claim = _claim()
     assert claim["justified"] == "JUSTIFIED", claim["not_established"]
     assert claim["not_established"] == []
+    assert claim["outcome_basis"][0]["supports"] == "outcome"
+    assert claim["outcome_basis"][0]["evidence_id"] == claim["basis"][0]["evidence_id"]
     assert validation.is_conformant(claim, "reliance-claim")
 
 
@@ -385,9 +392,57 @@ def test_missing_revocation_status_forces_conditional() -> None:
 
 
 def test_missing_outcome_verification_forces_conditional() -> None:
-    claim = _claim(outcome_verified=False)
+    claim = _claim(outcome_evidence_ids=[])
     assert claim["justified"] == "CONDITIONAL"
     assert assessment.OUTCOME_NOT_VERIFIED in claim["not_established"]
+
+
+def test_outcome_evidence_must_be_independent_and_usable() -> None:
+    self_report = _evidence(kind="self_report", produced_by=AGENT)
+    claim = _claim(
+        evidence=[self_report],
+        outcome_evidence_ids=[self_report["evidence_id"]],
+    )
+    assert claim["justified"] == "NOT_JUSTIFIED"
+    assert assessment.OUTCOME_NOT_VERIFIED in claim["not_established"]
+    assert claim["outcome_basis"][0]["evidence_kind"] == "self_report"
+
+    failed = _evidence(
+        kind="platform_record",
+        verification={
+            "state": "failed", "by": "org:auditor",
+            "method": "recomputed against the commitment",
+        },
+    )
+    claim = _claim(evidence=[failed], outcome_evidence_ids=[failed["evidence_id"]])
+    assert claim["justified"] == "CONDITIONAL"
+    assert assessment.OUTCOME_NOT_VERIFIED in claim["not_established"]
+
+
+def test_outcome_evidence_id_must_be_cited() -> None:
+    err = _expect_raises(
+        validation.RecordNotConformant, _claim,
+        outcome_evidence_ids=["00000000-0000-0000-0000-000000000000"],
+    )
+    assert err.kind == "outcome_evidence"
+
+
+def test_assess_reliance_validates_evidence_inputs() -> None:
+    malformed = _evidence(kind="platform_record")
+    malformed.pop("evidence_id")
+    _expect_raises(validation.RecordNotConformant, _claim, evidence=[malformed])
+    _expect_raises(
+        validation.RecordNotConformant, assessment.basis_from_evidence,
+        [malformed], "question",
+    )
+
+    bad_date = _evidence(kind="platform_record")
+    bad_date["expires_at"] = "not-a-date"
+    _expect_raises(validation.RecordNotConformant, _claim, evidence=[bad_date])
+    _expect_raises(
+        validation.RecordNotConformant, assessment._is_stale,
+        {"expires_at": "not-a-date"}, datetime.now(timezone.utc),
+    )
 
 
 def test_stale_evidence_is_named_not_silently_dropped() -> None:

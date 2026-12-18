@@ -24,6 +24,7 @@ Estas no son recomendaciones en prosa: el validador las rechaza.
 | Regla | Dónde vive | Qué la hace cumplir |
 |---|---|---|
 | `EVD-004` / HV-20 — el autoinforme no prueba la acción | `reliance-claim.json` | `justified: JUSTIFIED` exige al menos un `evidence_kind` distinto de `self_report` (`contains` + `not`) |
+| REQ-4 — el Outcome no se supone verificado por un booleano | `reliance-claim.json` | `justified: JUSTIFIED` exige `outcome_basis` con al menos una evidencia no `self_report`; el assessment exige que el evaluador nombre las evidencias del Outcome |
 | `attested` no es un estado de verificación | `common.json`, `evidence.json` | `verification.state` no incluye `attested`; `attestation` es un miembro separado con `by` y `method` |
 | Todo estado de verificación distinto de `not_checked` exige parte y método | `evidence.json` | `allOf[0]`: `verification` debe llevar `by` y `method` |
 | La verificación almacenada es rebatible | `eagf/checker.py` | recomputa el digest del contenido y puede reportar `failed` donde el estado guardado decía `recomputed` |
@@ -60,7 +61,7 @@ Sin dependencias — funciona en un intérprete pelado, sin red:
 
 ```bash
 cd eagf-specification
-python -m eagf.validate_cli --selftest   # 42 comprobaciones + 18 ejemplos
+python -m eagf.validate_cli --selftest   # 45 comprobaciones + 18 ejemplos
 python -m eagf.validate_cli --examples
 python -m eagf.validate_cli examples/carrier-pickup-basis-unknown/01-evidence-e1-delivery-confirmation.json
 ```

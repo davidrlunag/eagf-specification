@@ -56,7 +56,28 @@
             "enum": ["not_checked", "recomputed", "failed", "unresolvable"],
             "description": "Restated from the evidence record so a reader can see whether anything behind this claim was ever checked by an independent party, without dereferencing every record. A verification state is about the record, not about the assertion; the record wins on disagreement."
           },
-          "supports": { "type": "string", "description": "Which part of the question this bears on." },
+          "supports": { "type": "string", "description": "Which part of the question or assessment this bears on." },
+          "role": { "type": "string", "enum": ["supports", "challenges"] }
+        },
+        "additionalProperties": false
+      }
+    },
+
+    "outcome_basis": {
+      "type": "array",
+      "description": "Evidence the assessor identifies as supporting the Outcome, separately from the evidence supporting the reliance question. Verification state is restated from the evidence record; it is about the record, not proof of the assertion. A JUSTIFIED claim must name at least one independent record here.",
+      "items": {
+        "type": "object",
+        "required": ["evidence_id", "evidence_kind"],
+        "properties": {
+          "evidence_id": { "type": "string", "format": "uuid" },
+          "evidence_kind": { "$ref": "https://alygn.us/schemas/common.json#/$defs/provenance" },
+          "verification_state": {
+            "type": "string",
+            "enum": ["not_checked", "recomputed", "failed", "unresolvable"],
+            "description": "Restated from the evidence record. A verification state is about the record, not about the assertion; the record wins on disagreement."
+          },
+          "supports": { "type": "string", "description": "Which part of the assessment this bears on." },
           "role": { "type": "string", "enum": ["supports", "challenges"] }
         },
         "additionalProperties": false
@@ -129,6 +150,29 @@
       },
       "then": {
         "properties": { "not_established": { "maxItems": 0 } }
+      }
+    },
+    {
+      "description": "A JUSTIFIED claim must name independent evidence supporting the Outcome; self-report alone cannot establish it.",
+      "if": {
+        "required": ["justified"],
+        "properties": { "justified": { "const": "JUSTIFIED" } }
+      },
+      "then": {
+        "required": ["outcome_basis"],
+        "properties": {
+          "outcome_basis": {
+            "type": "array",
+            "minItems": 1,
+            "contains": {
+              "type": "object",
+              "required": ["evidence_kind"],
+              "properties": {
+                "evidence_kind": { "not": { "const": "self_report" } }
+              }
+            }
+          }
+        }
       }
     }
   ],
